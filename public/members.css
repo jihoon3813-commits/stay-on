@@ -1,0 +1,227 @@
+/* Signature | Members' lounge */
+.member-mode{background:var(--paper);padding:0}
+.member-mode:has(#club .ticket-stage){background:#18110e}
+#club{--max:1140px;--edge:6vw;--gold:#efd09d;--paper:#faf8f3;min-height:100svh;background:var(--paper);color:#281e17;letter-spacing:-.02em}
+#club h1,#club h2{font-family:var(--serif);font-weight:480}
+#club [tabindex="-1"]:focus{outline:none}
+.club-width{width:min(var(--max),100% - 2 * var(--edge));margin:auto}
+.club-bar{background:#17120f;color:#fff9f1;border-bottom:1px solid #b88d594d}
+.club-bar .club-width,.club-util,.club-icon,.club-tohome,.club-label,.plan-line,.club-row,.pass-link,.club-end,.club-short,.collection-head,.club-filters,.club-short-item,.save-detail,.ticket-head,.pass-details,.qr-controls,.ticket-links,.menu-card{display:flex;align-items:center}
+.club-bar .club-width{height:78px;justify-content:space-between}
+.club-home .logo{width:156px;height:auto}
+.club-home{display:block}
+.club-util{gap:7px}
+.club-tohome{font-size:.94rem;font-weight:440;min-height:44px;margin-right:13px}
+.club-icon{width:44px;height:44px;justify-content:center;color:inherit;position:relative}
+.club-icon .ic{width:24px;height:24px;stroke-width:1.95}
+.club-util .club-icon:hover,.club-tohome:hover{color:var(--gold)}
+.club-icon.unread:after{content:'';position:absolute;width:6px;height:6px;background:#ecbb77;transform:rotate(45deg);right:7px;top:8px}
+.club-stage{background:linear-gradient(90deg,#140d09ec,#1c110b70 42%,#10090327 75%,#170d06aa),linear-gradient(0deg,#11080485,transparent 58%),url('media/skyline.webp') 62% 58% /cover;color:#fff9ec;border-bottom:1px solid #a48051}
+.club-hero{display:flex;align-items:center;justify-content:space-between;gap:3%;padding-block:clamp(43px,4vw,68px)}
+.club-label{gap:13px;color:var(--gold)}
+.club-label .eyebrow{color:inherit;font-size:.78rem;font-weight:550;letter-spacing:.26em;margin:0}
+.club-label .eyebrow:before{display:none}
+#club .salute h1{font:400 clamp(4rem,7.3vw,6.35rem)/1.06 var(--roman);letter-spacing:-.055em;margin:16px 0 18px -.03em}
+.salute h1 em{color:var(--gold);font-weight:400}
+.salute p{font:430 1.35rem/1.5 var(--serif);letter-spacing:-.04em}
+.plan-line{color:var(--gold);border-top:1px solid #dbc49f70;margin-top:34px;gap:10px;padding:12px 0 0;min-height:48px;font:500 1.5rem/1.35 var(--roman)}
+.plan-line span{margin-left:36px;font:420 .93rem/1.45 var(--sans);color:#fdf4e7}
+.plan-line .ic:first-child{width:19px;height:19px}
+.plan-line .ic:last-child{width:16px;height:16px;stroke-width:2.5}
+.wallet{width:min(42%,425px);position:relative}
+.wallet>a:first-child{display:block}
+.pass-link,.club-gold{padding:12px;min-height:51px;color:#271b10;background:#e8cc9f;justify-content:center;gap:10px;font-weight:580;font-size:1rem}
+.pass-link{margin-top:19px;box-shadow:0 4px 18px #130d0b40}
+.pass-link:hover,.club-gold:hover{background:#f8e1bc}
+.pass-link .ic{width:24px;height:24px;stroke-width:2.4}
+/* Brushed bronze, inset gilded highlights and the original vector logo. */
+.sl-card{isolation:isolate;container-type:inline-size;position:relative;width:100%;aspect-ratio:1.65;color:#efd09d;overflow:hidden;border-radius:9px;
+ background:linear-gradient(115deg,transparent 48%,#b8986761 72%,#4d341b1f 92%),radial-gradient(ellipse at 27% 4%,#503525 0,transparent 66%),linear-gradient(135deg,#291d15,#160f0d 60%,#372119);
+ border:1px solid #cdad78;box-shadow:0 2px 0 #715130,0 13px 28px #09050375,inset 0 0 0 1px #271807,inset 0 0 18px #331d0d66}
+.sl-card:before,.sl-card:after{content:'';position:absolute;inset:0;pointer-events:none}
+.sl-card:before{background:repeating-linear-gradient(0deg,#edcb9716 0,#57312015 .8px,#200c0b50 1.2px,transparent 2px),repeating-linear-gradient(179.8deg,#63432433 0,transparent .8px,#d6a56a11 2.4px,transparent 3.5px);mix-blend-mode:screen}
+.sl-card:after{background:linear-gradient(113deg,transparent 23%,#ffe7b936 44%,transparent 60%);transform:translateX(100%);animation:foillight 1.85s ease-in-out 1}
+@keyframes foillight{0%{transform:translateX(-100%)}100%{transform:translateX(98%)}}
+.sl-line{position:absolute;inset:0;width:100%;height:100%;stroke:#e7be78;stroke-width:1.28;filter:drop-shadow(0 1px 0 #371a09)}
+.sl-top,.sl-foot{position:absolute;left:8.1%;right:8.1%;display:flex;justify-content:space-between;align-items:center;text-shadow:0 1px 1px #160c07}
+.sl-top{top:12%;font-size:clamp(10px,2.8cqw,13px);font-weight:500;letter-spacing:.2em;color:#ffdfa6}
+.sl-star{position:absolute;inset-inline:0;text-align:center;font-size:3.8cqw}
+.sl-foil{position:absolute;inset:24% 15% 26%;display:grid;place-items:center}
+.sl-foil img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #0007)}
+.sl-foot{bottom:11.6%;font-size:clamp(13px,3.8cqw,17px);font-weight:520;letter-spacing:.1em;color:#ffe4b1}
+.sl-foot b{font:500 clamp(11px,3.25cqw,15px)/1 var(--sans);letter-spacing:.14em}
+.club-short{border-bottom:1px solid #cbbca8;padding:22px 0}
+.club-short-item{width:25%;min-height:52px;gap:13px;justify-content:center;position:relative;color:#3a281d;font-size:1.05rem;font-weight:520}
+.club-short-item+.club-short-item:before{position:absolute;content:"";width:1px;height:58%;top:21%;left:0;background:#dbcebc}
+.club-short-item .ic{width:30px;height:30px;stroke-width:1.65;color:#865c2b}
+.club-short-item:hover,.club-row:hover{color:#96642f}
+.club-inner{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:7%;padding:62px 0}
+.club-collection{scroll-margin:10px}
+.collection-head,.club-end,.ticket-head,.pass-details{justify-content:space-between;gap:12px}
+.collection-head{margin-bottom:22px}
+#club .collection-head h2{font-size:clamp(1.42rem,2.4vw,2rem);letter-spacing:-.05em}
+.club-filters{gap:16px}
+.club-filters button{min-height:44px;font-size:.95rem;color:#716357;position:relative}
+.club-filters [aria-pressed=true]{color:#301c10;font-weight:620}
+.club-filters [aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 6px;height:1px;background:#8d653b}
+.club-filters span{color:#805523;font-variant-numeric:tabular-nums}
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}
+.offer{min-width:0;position:relative}
+.offer-info{display:block;text-align:left;width:100%}
+.offer-info img{width:100%;aspect-ratio:1.9;transition:filter .3s}
+.offer-info:hover img{filter:brightness(1.1)}
+.offer-info span{display:block;padding-right:40px}
+.offer-info small{display:block;font-size:.75rem;line-height:1.4;text-transform:uppercase;letter-spacing:.18em;margin:15px 0 4px;font-weight:540;color:#805a2b}
+.offer-info strong{display:block;font:530 1.13rem/1.5 var(--serif);letter-spacing:-.04em}
+.flag{position:absolute;bottom:0;right:-7px;width:44px;height:46px;color:#805a2b}
+.flag[aria-pressed=true] svg,.save-detail[aria-pressed=true] svg{fill:currentColor}
+.save-detail{gap:5px;color:var(--accent);min-height:44px}
+.club-empty{text-align:center;margin-top:18px;padding:34px 10px;border-block:1px solid var(--line);color:#665442}
+.club-empty .ic{width:36px;height:36px;stroke-width:1.4;color:#986a37}
+.club-empty p{margin:10px 0}
+.club-empty .textlink{margin:10px auto;color:#7f5323}
+.club-service{padding:36px clamp(24px,3.2vw,50px);background:linear-gradient(100deg,#27170ef0,#2a1a0fb8),url('media/lounge.webp') center/cover;color:#fffaf2}
+.club-service .ic{color:var(--gold);width:40px;height:40px;stroke-width:1.2}
+#club .club-service h2{font-size:1.55rem;margin:16px 0 10px}
+.club-service p{color:#fbf2e8;line-height:1.8}
+.club-service .club-gold{width:100%;margin-top:24px}
+.club-row{width:100%;gap:15px;min-height:62px;border-bottom:1px solid var(--line);text-align:left}
+.club-row .ic{color:#896138}
+.club-row .ic:last-child{margin-left:auto;color:#775631;width:17px;stroke-width:2.6}
+.club-end{border-top:1px solid var(--line);padding:24px 0 42px;color:#65564c;font-size:.92rem}
+.club-end .textlink{flex:none}
+.menu-card{gap:9px}
+.entry-art{aspect-ratio:2/1;margin-bottom:19px}
+.entry-art img{width:100%;height:100%;max-height:240px}
+.id-block{background:linear-gradient(110deg,#160d09ed,#190e07a1),url('media/skyline.webp') 69% 57%/cover;color:#fff3dc;padding:25px}
+.id-block img{height:auto;width:136px}
+.id-block strong{display:block;font:500 2rem/1.3 var(--roman);letter-spacing:.04em;margin:20px 0 4px;color:#ffdea8;white-space:pre}
+.id-block span{font-size:.95rem}
+.club-meta{display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--line);padding-bottom:17px}
+.club-meta dd{margin:0}
+.plan-points{padding-left:18px}
+.plan-points li{margin:8px 0}
+.my-record{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line)}
+.my-record span{color:var(--dim);font-size:.93rem}
+/* Member pass */
+.ticket-stage{min-height:calc(100svh - 78px);background:linear-gradient(112deg,#160f0bf0,#23150c93 58%,#150d08c4),url('media/skyline.webp') center/cover;color:#fff8ed;display:grid;align-items:center}
+.ticket-wrap{width:min(992px,100% - 12vw);margin:auto;padding:32px 0 max(40px,env(safe-area-inset-bottom))}
+.ticket-head{border-bottom:1px solid #c097605c;padding:0 0 23px}
+.ticket-head a{width:44px;height:44px;display:grid;place-items:center}
+.ticket-head h1{font-size:1.55rem;letter-spacing:-.02em}
+.ticket-layout{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:8%;padding:50px 0}
+.pass-details{margin-top:23px;color:var(--gold)}
+.pass-details span{font:italic 450 2rem/1.1 var(--roman)}
+.pass-details button,.ticket-links>*{color:inherit;font-size:.95rem;min-height:44px;display:grid;align-items:center}
+.pass-details button{text-decoration:underline;text-underline-offset:6px}
+.scan-half{background:var(--paper);color:var(--ink);padding:30px 20px;text-align:center;border:1px solid #bda37c;outline:1px solid #d9c4a5;outline-offset:-9px}
+.qr-title{font:500 2.15rem/1.15 var(--roman);letter-spacing:-.03em}
+.qr-title i{font-weight:450;color:#885e30}
+.qr-area{margin:18px auto 3px;position:relative;width:min(185px,70%);display:block}
+.qr-area .ic{position:absolute;right:-30px;bottom:0;color:#7a562c;stroke-width:2.4}
+[data-qr]{background:#fff;display:block;width:100%;aspect-ratio:1}
+[data-qr] svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+.qr-controls{justify-content:center;gap:8px;color:#625449;font-size:.91rem}
+.qr-controls .club-icon{width:38px;color:#825721}
+.qr-controls .ic{width:21px;height:21px;stroke-width:2.3}
+.qr-controls b{font-size:1.02rem;font-weight:650;min-width:2.15em;font-variant-numeric:tabular-nums;color:#784d17}
+.scan-half p,.big-qr p{color:#6b5c4f;font-size:.87rem;line-height:1.55}
+.big-qr{text-align:center}
+.big-qr [data-qr]{max-width:min(55svh,360px);margin:0 auto 12px}
+.ticket-links{border-top:1px solid #c097605c;justify-content:center;gap:32px;padding-top:16px}
+.ticket-links a:hover,.ticket-links button:hover,.pass-details button:hover{color:#fff0cb}
+
+@media(max-width:950px){
+ .club-inner{grid-template-columns:minmax(0,1.7fr) minmax(255px,1fr);gap:5%}
+ .wallet{width:44%}
+ .ticket-layout{gap:5%;grid-template-columns:1.1fr 1fr}
+ .club-short-item{gap:8px}
+ .plan-line span{margin-left:10px}
+ .club-short-item .ic{width:25px;height:25px}
+ .offers{gap:22px 16px}
+ .offer-info strong{font-size:1.02rem}
+ .offer-info small{letter-spacing:.09em}
+}
+@media(max-width:720px){
+ .signature .tools .account{display:flex;justify-content:center;width:32px;height:44px;color:#f2d8af}
+ .signature .account .ic{width:23px;height:23px}
+ .signature .tools .login-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ .signature .tools{gap:7px}
+ .signature .header-in .logo{width:min(34vw,133px)}
+ .signature .head-cta{padding-inline:9px}
+ #club{--max:510px;--edge:6vw}
+ .member-mode .dock{display:none!important}
+ .club-bar .club-width{height:63px}
+ .club-home .logo{width:122px}
+ .club-util{gap:0;margin-right:-9px}
+ .club-tohome{font-size:.89rem;margin-right:4px}
+ .club-label{display:none}
+ .club-hero{display:block;padding:28px 0 24px}
+ .club-stage{background:linear-gradient(145deg,#130e0bcc,#20171245 47%,#100d0af7),url('media/skyline-portrait.webp') center 40%/cover}
+ .salute{margin-bottom:17px;position:relative}
+ #club .salute h1{margin:0 0 6px;font-size:clamp(2.55rem,10.6vw,3.6rem);letter-spacing:-.04em}
+ .salute p{font:410 1rem/1.5 var(--sans);color:#fff9ef}
+ .plan-line{position:absolute;right:0;top:1px;padding:0;min-height:44px;gap:4px;border:none;margin:0;font-size:clamp(1.12rem,4.65vw,1.37rem);color:#ffe4b9;text-shadow:0 1px 4px #0e0b07}
+ .plan-line span{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+ .plan-line .ic:first-child{width:14px}
+ .wallet{width:100%;max-width:410px;margin:auto}
+ .pass-link{margin-top:15px;min-height:48px;padding:10px}
+ .club-short{padding:14px 0}
+ .club-short-item{flex-direction:column;gap:6px;font-size:.9rem;font-weight:490;min-height:64px}
+ .club-short-item+.club-short-item:before{height:42%;top:25%}
+ .club-short-item .ic{width:27px;height:27px}
+ .club-inner{padding-block:25px 20px;display:block}
+ .member-help{margin-top:38px}
+ .club-service{text-align:center;padding-block:27px;background-position:60% 50%}
+ .club-row{min-height:57px}
+ .collection-head{margin-bottom:14px}
+ .club-filters{gap:13px}
+ .club-filters button{font-size:.91rem}
+ .offers{gap:23px 14px}
+ .offer-info img{aspect-ratio:1.36}
+ .offer-info span{padding-right:0}
+ .offer-info small{font-size:.7rem;margin-block:12px 3px}
+ .offer-info strong{font:530 1rem/1.5 var(--sans)}
+ .flag{bottom:auto;top:0;right:0;background:linear-gradient(225deg,#160d09ad,transparent 86%);color:white}
+ .flag[aria-pressed=true] svg{color:#ffe1a8;filter:drop-shadow(0 1px 2px #291503)}
+ .flag svg{filter:drop-shadow(0 1px 2px #201505)}
+ .club-end{padding:22px 0 32px;font-size:.87rem}
+ .club-end p{max-width:72%}
+ .ticket-stage{min-height:calc(100svh - 63px);background:linear-gradient(#180e09bc,#170f0bdd),url('media/skyline-portrait.webp') 50% 55% /cover;align-items:start}
+ .ticket-wrap{width:min(400px,100% - 11vw);padding:10px 0 max(12px,env(safe-area-inset-bottom));margin:0 auto}
+ .ticket-head{padding:0;border:0;margin:0 -10px}
+ .ticket-head h1{font-size:1.2rem}
+ .ticket-layout{display:block;padding:13px 0 0}
+ .pass-details{margin:9px 1px 10px}
+ .pass-details span{font-size:1.55rem}
+ .pass-details button,.ticket-links>*{font-size:.91rem}
+ .scan-half{padding:22px 14px 23px}
+ .qr-title{font-size:1.85rem}
+ .qr-area{width:clamp(134px,20svh,176px);margin-top:9px}
+ .qr-controls{margin-top:0}
+ .scan-half p{font-size:.82rem}
+ .ticket-links{margin-top:7px;border:none;padding:0}
+}
+@media(max-width:720px) and (max-height:770px){
+ .ticket-wrap{padding-top:3px;max-width:360px}
+ .ticket-layout{padding-top:6px}
+ .pass-details{margin:2px 1px}
+ .scan-half{padding-block:15px 16px}
+ .qr-title{display:none}
+ .qr-area{margin:0 auto;width:clamp(124px,21svh,151px)}
+}
+@media(max-width:380px){
+ .signature .tools{gap:4px}
+ .signature .tools .head-cta{padding-inline:7px;font-size:.79rem;gap:0}
+ .signature .tools .head-cta .ic{display:none}
+ .signature .tools .account{width:30px}
+ .signature .header-in .logo{width:31vw}
+ .signature .tools .icon-btn{width:32px}
+ .salute .plan-line{font-size:1.04rem}
+ .salute .plan-line .ic:first-child{display:none}
+ .club-short-item{font-size:.82rem}
+ .club-filters{gap:10px}
+ .offer-info small{letter-spacing:.04em}
+ .offer-info strong{font-size:.93rem}
+}
+.club-stage,.ticket-stage,.club-service,.id-block,.entry-art{background-color:#201610}

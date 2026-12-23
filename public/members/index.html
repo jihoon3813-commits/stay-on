@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>모바일 회원 화면 미리보기 | STAY ON LOUNGE</title>
+<link rel="icon" href="../brand/icon.svg">
+<style>
+@font-face{font-family:Body;src:url('../fonts/signature-sans.woff2') format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#eae4da;color:#2a1c12;font:400 16px/1.5 Body,sans-serif;letter-spacing:-.01em}
+header,main{width:min(892px,92%);margin:auto}
+header,section div,header a,nav{display:flex;align-items:center;justify-content:space-between}
+header{height:82px}
+a{color:inherit;text-decoration:none}
+header img{width:155px}header span{font-size:15px;color:#69533d}
+main{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+section div{height:56px;border-top:1px solid #b59875}b{font-weight:550}section a{font-size:14px;border-bottom:1px solid}
+iframe{display:block;background:#18120d;width:100%;height:clamp(620px,calc(100svh - 160px),890px);border:none;box-shadow:0 15px 42px #41321a24}
+nav{display:none}p{font-size:14px;color:#634e3a;text-align:center;padding:10px 24px}
+@media(max-width:755px){
+body{background:#17120f;color:#f3dbae}
+header,section div,p{display:none}
+main{display:block;width:100%}section:not(.on){display:none}nav{display:flex;position:relative;border-bottom:1px solid #654b33}
+nav button{width:50%;height:48px;background:none;cursor:pointer;border:none;font:500 15px Body,sans-serif;color:#edd6b5}
+nav button[aria-pressed=true]{background:#ead0a6;color:#24150a}
+iframe{height:calc(100dvh - 49px);box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header><a href="../index.html"><img src="../brand/ink.svg" alt="STAY ON LOUNGE 홈"></a><span>모바일 회원 화면 미리보기</span></header>
+<nav aria-label="화면 선택"><button aria-pressed="true">마이페이지</button><button aria-pressed="false">모바일 회원증</button></nav>
+<main><section class="on"><div><b>마이페이지</b><a href="../index.html#my">로그인부터 보기</a></div>
+<iframe title="마이페이지 시연" src="../index.html?preview=sample#my"></iframe></section>
+<section><div><b>모바일 회원증</b><a href="../index.html#card">로그인부터 보기</a></div>
+<iframe title="모바일 회원증 시연" src="../index.html?preview=sample#card"></iframe></section></main>
+<p>두 화면은 별도의 체험 계정으로 작동합니다. QR과 회원 정보는 시연용입니다.</p>
+<script>
+const buttons=[...document.querySelectorAll('button')], sections=[...document.querySelectorAll('section')];
+buttons.forEach((item,i)=>item.onclick=()=>buttons.forEach((b,j)=>{
+ b.setAttribute('aria-pressed',i===j);sections[j].classList.toggle('on',i===j);
+}));
+</script></body></html>

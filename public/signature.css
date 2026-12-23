@@ -1,0 +1,295 @@
+/* STAY ON LOUNGE / Signature */
+@font-face{font-family:Roman;src:url('fonts/cormorant-italic.woff2') format('woff2');font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:SignatureSans;src:url('fonts/signature-sans.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:SignatureBook;src:url('fonts/signature-serif.woff2') format('woff2');font-weight:200 900;font-display:swap}
+:root{--head:90px;--ribbon:clamp(122px,14.7svh,150px);--edge:8.2vw;--sans:SignatureSans,Sans,'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:SignatureBook,Book,'Noto Serif KR','Batang',serif}
+.signature{--paper:#faf8f2;--wash:#f2ede3;--night:#1b1410;--ink:#29211c;--dim:#685e53;--line:#dcd1bf;--accent:#876338;--gold:#e4c493;--brass:#c59a60;--hair:#ae8b54;--charcoal:#161210}
+.signature .wrap{max-width:1320px}
+.signature header{border-color:#e4c59346;background:linear-gradient(to bottom,#0d090575,transparent)}
+.signature header.scrolled{background:#17110e}
+.signature .header-in{width:min(89.6%,1640px)}
+.signature .header-in .logo{width:181px}
+.signature header nav{font-size:1rem;gap:clamp(24px,3.15vw,62px);font-weight:460}
+.signature .account{font-weight:400}
+.signature .head-cta{padding:10px 20px;min-width:0;gap:10px;font-size:.93rem;min-height:43px;border-color:#dcc092bf;background-color:#160e0880;color:#f8e3c0}
+.signature .head-cta:hover{color:#211711;background:var(--gold)}
+.signature .head-cta .ic{width:23px;height:23px;stroke-width:1.5}
+.signature .account:hover{color:#f0d5a7}
+.signature h2{font-weight:470}
+.signature .eyebrow{font-weight:550;font-size:.8rem;letter-spacing:.22em}
+.signature .btn{font-weight:530}
+.signature .hero{min-height:max(660px,calc(100svh - var(--ribbon)));padding:calc(var(--head) + 53px) 0 105px;background:#150f0c;overflow:hidden}
+.signature .hero::before{background:linear-gradient(90deg,rgba(16,9,5,.66),rgba(17,10,6,.56) 29%,rgba(13,7,3,.08) 57%,transparent 83%),linear-gradient(180deg,#100a0457,transparent 23%,transparent 72%,#140d08a6)}
+.signature .hero[data-scene="2"]::before{background:linear-gradient(90deg,#160c06b8,#150d0961 45%,#24160823),linear-gradient(180deg,#130e0959,transparent 25%,transparent 70%,#0e0a0657)}
+.signature .backdrops{overflow:hidden}
+.signature .hero .backdrops img{object-position:62% 51%;transition:opacity 1.2s ease,transform 1.8s ease;transform:scale(1.025)}
+.signature .hero .backdrops img.show{opacity:1;transform:scale(1)}
+.signature .hero .backdrops :is(picture img,video.evening){object-position:65% 58%}
+.signature .hero-in{padding-left:0}
+.signature .hero-text{max-width:640px}
+.signature .hero-type{animation:lift .65s ease-out both}
+@keyframes lift{from{opacity:.1;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.kicker{display:flex;align-items:center;gap:14px}
+.filigree{width:61px;flex:none;height:14px}
+.signature .kicker .eyebrow{margin:0;letter-spacing:.245em;font-size:.79rem;font-weight:550}
+.signature .hero .kicker{color:var(--gold);margin-bottom:24px}
+.signature .hero .kicker .eyebrow:before{display:none}
+.signature .hero h1{font:400 clamp(5.8rem,min(8vw,12.6svh),9.4rem)/.86 var(--roman);color:#fffaf0;letter-spacing:-.046em;margin-left:-.035em;text-wrap:nowrap}
+.signature .hero h1 em{display:block;font-weight:400;color:#f1d5a8;letter-spacing:-.045em;line-height:.96;padding-right:12px}
+.signature .hero p{color:#f9f3eaf5;font-size:clamp(1.04rem,1.23vw,1.23rem);line-height:1.8;font-weight:390;margin:30px 0 32px;letter-spacing:-.01em}
+.signature .hero .btn{min-height:52px;padding:13px 32px;background:#e8cc9f;color:#24190e;font-size:1rem;font-weight:580;letter-spacing:.005em;transition:background .3s ease}
+.signature .hero .btn:hover{background:#fff0d5}
+.signature .slidebar{bottom:clamp(20px,4.2svh,55px);gap:15px;margin-left:-12px;color:#f7e8d1b3}
+.signature .slidebar .icon-btn{width:37px;height:44px}
+.signature .slidebar .icon-btn:hover{color:var(--gold)}
+.signature .slidebar .ic{stroke-width:2.4}
+.signature .ticks button{width:46px;height:44px}
+.signature .ticks button:after{top:21px}
+.signature .ticks button[aria-pressed=true]:after{background:var(--gold)}
+/* The brass and walnut service directory */
+.signature #benefits{background:var(--paper)}
+.signature .strip{isolation:isolate;background:#1b1612;border-top:1px solid #ae854f99;border-bottom:none;color:#faead2;position:relative}
+.signature .strip:before{content:'';position:absolute;inset:5px 0 0;border-top:1px solid #ba945b36;background:linear-gradient(100deg,#2e211433,transparent 32%,#2f261d44);pointer-events:none}
+.signature .benefit-tabs{position:relative;min-height:calc(var(--ribbon) - 1px);border-top:none;margin:auto;width:min(89%,1400px)}
+.signature .strip .quick{color:#f4ebdd;letter-spacing:.015em;font-size:.96rem;font-weight:450;gap:11px;padding:10px 2px 6px}
+.signature .strip .quick+.quick:before{background:#e7cca33b;height:43%;top:30%}
+.signature .quick .ic{width:33px;height:33px;stroke-width:1.32;color:#dfbc86}
+.signature .quick:hover{background:#e4c4900b;color:var(--gold)}
+.signature .quick:focus-visible{outline-offset:-5px}
+.signature .quick:after{content:'';position:absolute;left:30%;width:40%;bottom:0;background:var(--gold);height:2px;transform:scaleX(0);transition:transform .3s}
+.signature.viewing-panels .quick[aria-pressed=true]{color:var(--gold);background:#ebc48d08}
+.signature.viewing-panels .quick[aria-pressed=true]:after,.signature .quick:hover:after{transform:scaleX(1)}
+.signature .gallery{padding:clamp(68px,7vw,116px) 0}
+.signature .feature{display:grid;grid-template-columns:52% 1fr;gap:8%;margin:0;align-items:center}
+.gallery-photo{position:relative;padding-left:12px;padding-bottom:12px;isolation:isolate}
+.gallery-photo:before{content:'';position:absolute;z-index:-1;inset:12px 12px 0 0;border:1px solid #b59057}
+.signature .gallery-photo .key-photo{aspect-ratio:1.25;height:auto}
+.signature .key-photo img{animation:develop .58s ease-out}
+.signature .benefit-info{padding:0}
+.signature .benefit-info .kicker{margin-bottom:25px;color:var(--accent)}
+.signature .benefit-info h2{font-size:clamp(1.8rem,2.7vw,2.8rem)}
+.signature .benefit-info p{line-height:1.8;font-size:1.04rem}
+.signature .benefit-info p:first-of-type{line-height:1.68;font-size:1.15rem;font-weight:500;letter-spacing:-.022em;margin-bottom:14px}
+.signature .benefit-info .actions{margin-top:26px}
+.gallery-foot{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:clamp(24px,3vw,45px);color:var(--accent)}
+.gallery-foot span{font:italic 480 1.73rem/1.1 var(--roman)}
+.gallery-foot .ic{width:19px;height:19px}
+.gallery-foot .icon-btn:hover{background:#ede6da}
+.services-line{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:55px;font-size:1rem}
+.services-line:before,.services-line:after{content:'';height:1px;background:var(--line);flex:1}
+.services-line span{color:var(--dim);letter-spacing:.02em}
+/* Member invitation */
+.signature #why{background:#f0eade;padding:clamp(75px,7vw,123px) 0}
+.story-intro{display:grid;grid-template-columns:1fr 50%;align-items:center;gap:8%}
+.signature #why .heading{text-align:left;margin:0 0 32px}
+.meaning article{position:relative;border-top:1px solid #d2c6b2;padding:22px 0 23px}
+.meaning article:last-child{padding-bottom:0}
+.meaning article h3{font:580 1.17rem/1.5 var(--sans);letter-spacing:-.025em}
+.meaning article p{font-size:1.02rem;line-height:1.7;color:var(--dim);margin-top:6px}
+.signature #why .member{padding:0;width:100%;text-align:left}
+.signature .club-photo{overflow:hidden;aspect-ratio:1.72}
+.club-photo img{width:100%;height:100%;object-position:50% 50%}
+.signature .club-info{padding:31px 8% 35px;border-top:1px solid #c49a605c}
+.signature .club-info h2{font-size:clamp(1.25rem,1.5vw,1.65rem)}
+.signature .club-info p{color:#ddd1c1;margin-top:10px;line-height:1.7;font-size:1rem}
+.signature .member .actions{gap:25px;justify-content:flex-start;width:auto;margin:21px 0 0}
+.signature .member .btn{min-height:45px;padding:9px 22px;border-color:#dbb88999;color:var(--gold);font-size:.95rem}
+.signature .member .btn:hover{color:var(--ink);background:var(--gold)}
+.signature .member .textlink:hover{color:var(--gold)}
+.signature .metrics{max-width:none;margin-top:clamp(52px,6vw,94px);padding-top:clamp(32px,4.2vw,72px);border-color:#d2c6b2}
+.signature .metrics b{font-size:2.4rem;color:#7c5b31}
+.signature #scenarios:before{background:linear-gradient(90deg,#15110ef7,#1b130ec7 37%,#20140d14 79%)}
+.signature #scenarios .situation h3 button{font-family:var(--serif);font-weight:440}
+.signature #scenarios .situation-list{width:45%}
+.signature #scenarios h3 .ic{color:var(--gold);stroke-width:1.4}
+.signature #scenarios .situation>div{padding:0 25px 27px 0}
+.signature #scenarios .textlink:hover{color:#fff}
+.signature #scenarios .backdrops img{transition:opacity .6s}
+.plans-lead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:20px}
+.signature .plans-lead .heading{margin:0}
+.plans-lead>p{text-align:right;line-height:1.7;color:var(--dim)}
+.plan-menu{border-top:1px solid var(--hair)}
+.plan-menu article{padding:43px 16px;display:grid;grid-template-columns:40% 1fr auto;gap:4%;align-items:center;border-bottom:1px solid var(--line);transition:background-color .4s}
+.plan-name>span:first-child{font-weight:560;color:var(--accent);font-size:.95rem}
+.plan-menu h3{font:470 clamp(2.4rem,3.4vw,3.8rem)/1.15 var(--roman);letter-spacing:-.035em;margin:4px 0}
+.plan-menu h3 em{font-weight:450}
+.plan-menu ul{list-style:none;padding:10px 0 10px 30px;border-left:1px solid var(--line);display:grid;gap:8px}
+.plan-menu li{display:flex;align-items:baseline;gap:11px}
+.plan-menu li:before{content:'';display:block;flex:none;width:4px;height:4px;transform:translateY(-3px) rotate(45deg);background:var(--hair)}
+.plan-name{position:relative}
+.plan-name p{color:var(--dim);font-size:1rem;margin-top:9px}
+.plan-name .recommend{color:var(--accent);font-weight:500;font-size:.85rem;position:absolute;top:1px;left:120px}
+.plan-name .recommend svg{width:17px;height:17px;margin-right:2px;vertical-align:-3px;fill:var(--brass);stroke:none}
+.signature .plan-menu .btn{color:var(--ink);border:1px solid var(--accent);min-width:132px;min-height:47px}
+.signature .plan-menu .btn:hover,.signature .plan-menu article:nth-child(2) .btn{color:var(--paper);background:var(--night);border-color:var(--night)}
+.signature .plan-menu article:nth-child(2) .btn:hover{background:var(--accent);border-color:var(--accent)}
+.signature #compare{background:#f0eade;padding-block:clamp(70px,6.6vw,120px)}
+.signature .comparison article>div:last-child{background:#fbf9f3}
+.signature .comparison article>div:first-of-type small{color:var(--dim)}
+.signature #apply:before{background:linear-gradient(90deg,#150f0ae6 0%,#1b1108b0 35%,#21150b3d 90%),url('media/lounge.webp') 56% 50%/cover}
+.signature #apply form{box-shadow:inset 0 0 0 7px var(--paper),inset 0 0 0 8px var(--line)}
+.signature .apply-info a{font-size:2.65rem}
+.signature .pass{background:linear-gradient(95deg,#21150fec,#170f0c69),url('media/skyline.webp') right center/cover;outline:1px solid #e4c49375;outline-offset:-8px}
+.signature footer{border-top:3px double #a8895c}
+.signature .support-bar a:hover{color:var(--accent)}
+
+
+@media(max-width:1260px){
+ :root{--head:82px;--edge:6vw}
+ .signature .header-in{width:92%;gap:16px}
+ .signature .header-in .logo{width:156px}
+ .signature header nav{gap:22px;font-size:.96rem}
+ .signature .head-cta{padding:8px 15px;font-size:.91rem}
+ .signature .hero .backdrops :is(picture img,video.evening){object-position:70% center}
+ .signature .feature{gap:6%;grid-template-columns:49% 1fr}
+ .signature .gallery-photo .key-photo{aspect-ratio:1.04}
+ .signature .story-intro{gap:6%}
+ .signature .club-photo{aspect-ratio:1.48}
+ .signature #scenarios .situation-list{width:53%}
+}
+@media(max-width:1060px){
+ :root{--head:76px;--ribbon:116px}
+ .signature .hero{min-height:max(626px,calc(100svh - var(--ribbon)));padding-block:137px 115px}
+ .signature .hero .backdrops :is(picture img,video.evening){object-position:74% center}
+ .signature .hero::before{background:linear-gradient(90deg,#100a06ce,rgba(17,10,6,.55) 37%,#130d071a 84%),linear-gradient(180deg,#110b0580,transparent 28%,transparent 70%,#140d0880)}
+ .signature .hero h1{font-size:clamp(4.7rem,9vw,6rem)}
+ .signature .hero p{font-size:1rem}
+ .signature .benefit-tabs{width:95%}
+ .signature .strip .quick{font-size:.91rem}
+ .signature .benefit-info .kicker .eyebrow{font-size:.75rem;letter-spacing:.18em}
+ .signature .filigree{width:45px}
+ .signature .benefit-info .kicker{margin-bottom:16px}
+ .signature .benefit-info p,.signature .benefit-info p:first-of-type{font-size:1rem;line-height:1.65;margin-block:12px}
+ .signature .benefit-info .actions{margin-top:20px}
+ .signature .gallery-foot{padding-top:10px;margin-top:15px}
+ .signature .gallery-photo .key-photo{aspect-ratio:.9}
+ .signature .club-photo{aspect-ratio:1.23}
+ .signature .story-intro{grid-template-columns:1fr 48%;gap:5%}
+ .signature .club-info{padding:25px}
+ .signature .member .actions{gap:15px;flex-wrap:wrap}
+ .signature .member .btn{padding:9px 15px}
+ .signature #why .heading{margin-bottom:23px}
+ .meaning article{padding:17px 0}
+ .meaning article h3{font-size:1.07rem}
+ .meaning article p{font-size:1rem}
+ .plan-menu article{grid-template-columns:36% 1fr auto;padding-inline:0;gap:2.5%}
+ .plan-menu ul{padding-left:20px}
+ .plan-menu li,.plan-name p{font-size:.96rem}
+ .signature .plan-menu .btn{min-width:105px;padding-inline:16px}
+ .signature #scenarios .situation-list{width:62%}
+}
+@media(max-height:760px) and (min-width:721px){
+ :root{--ribbon:110px;--head:74px}
+ .signature .hero{min-height:max(567px,calc(100svh - var(--ribbon)));padding-block:100px 82px}
+ .signature .hero h1{font-size:clamp(4.6rem,11.5svh,5.8rem)}
+ .signature .hero .kicker{margin-bottom:17px}
+ .signature .hero p{margin:23px 0 22px;font-size:1.03rem}
+ .signature .slidebar{bottom:13px}
+ .signature .hero .btn{min-height:47px;padding:11px 26px}
+ .signature .strip .quick{gap:7px}
+}
+@media(max-width:720px){
+ :root{--head:68px;--ribbon:102px;--edge:6vw}
+ .signature .header-in{width:89%;gap:10px}
+ .signature .header-in .logo{width:133px}
+ .signature .head-cta{min-height:36px;padding:6px 11px;gap:6px;font-size:.84rem}
+ .signature .head-cta .ic{width:19px;height:19px}
+ .signature .hero{min-height:max(560px,calc(100svh - var(--ribbon)));padding:132px 0 91px;align-items:flex-end}
+ .signature .hero::before{background:linear-gradient(180deg,#130b0573,transparent 25%,#0e080300 33%,#140d07a6 68%,#100a07de 100%),linear-gradient(90deg,#12090493,transparent 90%)}
+ .signature .hero .backdrops :is(picture img,video.evening){object-position:57% 42%}
+ .signature .hero .backdrops img{object-position:80% center}
+ .signature .hero .kicker{margin-bottom:18px;gap:10px}
+ .signature .hero .kicker .eyebrow{font-size:.75rem;letter-spacing:.205em;color:#f7d8a4}
+ .signature .hero-in{width:87%}
+ .signature .hero h1{font-size:clamp(4.35rem,min(17.7vw,9.1svh),5.5rem);color:#fffdf6;line-height:.89;text-shadow:0 2px 16px #21150840}
+ .signature .hero h1 em{color:#f5d7a9}
+ .signature .hero p{margin:24px 0;font-size:clamp(.92rem,3.84vw,1.06rem);letter-spacing:-.02em;line-height:1.72;color:white;font-weight:420}
+ .signature .hero .btn{padding:12px 22px;min-height:47px;font-size:.94rem}
+ .signature .slidebar{bottom:24px;gap:9px;font-size:.86rem}
+ .signature .slidebar .icon-btn{width:36px}
+ .signature .ticks button{width:32px}
+ .signature .benefit-tabs{width:100%;padding-inline:10px}
+ .signature .strip .quick{flex-basis:21.8vw;font-size:.86rem;gap:7px}
+ .signature .quick .ic{width:28px;height:28px;stroke-width:1.45}
+ .signature .feature{display:block}
+ .signature .gallery{padding:42px 0 56px}
+ .gallery-photo{padding-left:8px;padding-bottom:8px}
+ .gallery-photo:before{inset:8px 8px 0 0}
+ .signature .gallery-photo .key-photo{aspect-ratio:1.48}
+ .signature .benefit-info{padding:26px 0 0}
+ .signature .benefit-info .kicker{margin-bottom:10px;gap:10px}
+ .signature .benefit-info h2{font-size:1.63rem}
+ .signature .benefit-info .actions{gap:25px;margin-top:22px}
+ .signature .gallery-foot{margin-top:25px}
+ .signature .gallery-foot span{font-size:1.45rem}
+ .services-line{margin-top:21px;gap:6px;flex-direction:column;background:var(--wash);padding:20px 0;font-size:.93rem}
+ .services-line:before,.services-line:after{display:none}
+ .signature #why{padding:59px 0}
+ .signature .story-intro{display:block}
+ .signature .story-intro .member{margin-top:33px}
+ .signature .club-photo{aspect-ratio:1.55}
+ .signature .club-info{padding:23px 21px 28px}
+ .signature .member .actions{gap:19px;margin-top:17px}
+ .signature .metrics{margin-top:36px;padding-top:30px}
+ .signature .metrics b{font-size:1.46rem}
+ .signature .metrics span{font-size:.75rem;letter-spacing:-.04em}
+ .signature #scenarios .situation-list{width:100%}
+ .signature #scenarios:before{background:linear-gradient(145deg,#19110bc4,#150e09b3,#110b06ee)}
+ .signature #scenarios .situation h3 button{font-size:1.03rem}
+ .signature .plans-lead{display:block;margin-bottom:26px}
+ .plans-lead>p{text-align:left;margin-top:13px;font-size:1rem}
+ .plan-menu article{display:block;padding:27px 0 30px}
+ .plan-menu ul{border:0;padding:21px 0}
+ .plan-menu li,.plan-name p{font-size:1rem}
+ .signature .plan-menu .btn{width:100%}
+ .plan-menu h3{font-size:2.32rem}
+ .signature #apply form{padding:29px 21px}
+ .signature .dock{background:var(--night);color:#f7e6ce;border-top:1px solid #ad8454}
+ .signature .dock>*:nth-child(3),.signature .dock>*:hover{color:var(--gold)}
+}
+@media(max-width:365px){
+ .signature .header-in .logo{width:115px}
+ .signature .head-cta .ic{display:none}
+ .signature .hero p{font-size:.9rem}
+ .signature .hero h1{font-size:3.92rem}
+ .signature .hero .kicker .eyebrow{font-size:.75rem;letter-spacing:.16em}
+ .signature .member .actions{gap:14px}
+ .signature .member .btn{padding:8px 10px}
+ .signature .member .textlink{font-size:.87rem}
+}
+@media(max-width:720px) and (max-height:710px){
+ .signature .hero{padding:112px 0 80px;min-height:max(532px,calc(100svh - var(--ribbon)))}
+ .signature .hero h1{font-size:3.9rem}
+ .signature .hero p{margin:19px 0}
+ .signature .hero .kicker{margin-bottom:14px}
+ .signature .slidebar{bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){.signature .hero-type{animation:none}.signature .hero .backdrops img{transform:none}}
+
+.signature .metrics b{font-family:var(--serif);font-weight:500;line-height:1.3;font-variant-numeric:lining-nums}
+.signature .hero h1{letter-spacing:-.028em}
+.signature .hero h1 em{letter-spacing:-.03em}
+.signature .hero .kicker .eyebrow{letter-spacing:.218em}
+.signature .detail-cover{height:clamp(140px,22svh,240px)}
+@media(max-width:420px){.signature .hero .kicker .eyebrow{letter-spacing:.145em}}
+@media(max-width:365px){.signature .hero .kicker .eyebrow{letter-spacing:.105em}.signature .filigree{width:34px}}
+
+/* Keep the still visible behind the film until the first frame has been presented. */
+.signature .film-shot{position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.signature .hero[data-scene="0"] .film-shot{opacity:1}
+.signature .hero .backdrops .film-shot img{opacity:1;transform:none}
+.signature .evening{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s ease}
+.signature .evening.has-frame{opacity:1}
+.signature .slidebar .film-toggle{width:44px;color:var(--gold);margin-left:-4px;position:relative}
+.film-toggle:before{content:"";position:absolute;left:-4px;height:14px;width:1px;background:#e4c49363}
+.film-toggle .pause,.film-toggle.running .play{display:none}
+.film-toggle.running .pause{display:block}
+@media(max-width:720px){
+ .signature .hero .backdrops .film-shot video.evening{object-position:82% center}
+ .signature .slidebar .film-toggle{margin-left:1px}
+}
+@media(max-width:365px){
+ .signature .slidebar{gap:6px}
+ .signature .slidebar .film-toggle{width:38px}
+ .signature .slidebar .ticks button{width:28px}
+}
