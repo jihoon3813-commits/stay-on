@@ -575,6 +575,126 @@ http.route({
   }),
 });
 
+// 8. Popups (public active list; admin-only CRUD & upload)
+http.route({
+  path: "/getActivePopups",
+  method: "GET",
+  handler: httpAction(async (ctx) => {
+    const list = await ctx.runQuery(internal.popups.listActive, {});
+    return jsonResponse({ success: true, popups: list });
+  }),
+});
+
+http.route({
+  path: "/getPopups",
+  method: "GET",
+  handler: httpAction(async (ctx, request) => {
+    if (!(await isAuthorizedAdmin(ctx, request))) {
+      return jsonResponse({ success: false, message: "관리자 인증이 필요합니다." }, 401);
+    }
+    const list = await ctx.runQuery(internal.popups.listAll, {});
+    return jsonResponse({ success: true, popups: list });
+  }),
+});
+
+http.route({
+  path: "/generatePopupUploadUrl",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    if (!(await isAuthorizedAdmin(ctx, request))) {
+      return jsonResponse({ success: false, message: "관리자 인증이 필요합니다." }, 401);
+    }
+    const uploadUrl = await ctx.runMutation(internal.popups.generateUploadUrl, {});
+    return jsonResponse({ success: true, uploadUrl });
+  }),
+});
+
+http.route({
+  path: "/createPopup",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    if (!(await isAuthorizedAdmin(ctx, request))) {
+      return jsonResponse({ success: false, message: "관리자 인증이 필요합니다." }, 401);
+    }
+    try {
+      const body = await request.json();
+      const id = await ctx.runMutation(internal.popups.create, {
+        title: typeof body.title === "string" ? body.title : undefined,
+        body: typeof body.body === "string" ? body.body : undefined,
+        imageStorageId:
+          typeof body.imageStorageId === "string" && body.imageStorageId
+            ? (body.imageStorageId as Id<"_storage">)
+            : undefined,
+        imageUrl: typeof body.imageUrl === "string" ? body.imageUrl : undefined,
+        linkUrl: typeof body.linkUrl === "string" ? body.linkUrl : undefined,
+        linkLabel: typeof body.linkLabel === "string" ? body.linkLabel : undefined,
+        overlayOpacity: Number(body.overlayOpacity ?? 35),
+        dismissOption: String(body.dismissOption || "day"),
+        sortOrder: Number(body.sortOrder ?? 0),
+        isActive: body.isActive !== false,
+      });
+      return jsonResponse({ success: true, id });
+    } catch {
+      return jsonResponse({ success: false, message: "팝업 등록 중 오류가 발생했습니다." }, 400);
+    }
+  }),
+});
+
+http.route({
+  path: "/updatePopup",
+  method: "PATCH",
+  handler: httpAction(async (ctx, request) => {
+    if (!(await isAuthorizedAdmin(ctx, request))) {
+      return jsonResponse({ success: false, message: "관리자 인증이 필요합니다." }, 401);
+    }
+    try {
+      const body = await request.json();
+      await ctx.runMutation(internal.popups.update, {
+        id: body.id as Id<"popups">,
+        title: typeof body.title === "string" ? body.title : undefined,
+        body: typeof body.body === "string" ? body.body : undefined,
+        imageStorageId:
+          body.imageStorageId === null
+            ? null
+            : typeof body.imageStorageId === "string" && body.imageStorageId
+              ? (body.imageStorageId as Id<"_storage">)
+              : undefined,
+        imageUrl: typeof body.imageUrl === "string" ? body.imageUrl : undefined,
+        linkUrl: typeof body.linkUrl === "string" ? body.linkUrl : undefined,
+        linkLabel: typeof body.linkLabel === "string" ? body.linkLabel : undefined,
+        overlayOpacity:
+          body.overlayOpacity !== undefined ? Number(body.overlayOpacity) : undefined,
+        dismissOption:
+          body.dismissOption !== undefined ? String(body.dismissOption) : undefined,
+        sortOrder: body.sortOrder !== undefined ? Number(body.sortOrder) : undefined,
+        isActive: body.isActive !== undefined ? Boolean(body.isActive) : undefined,
+      });
+      return jsonResponse({ success: true });
+    } catch {
+      return jsonResponse({ success: false, message: "팝업 수정 중 오류가 발생했습니다." }, 400);
+    }
+  }),
+});
+
+http.route({
+  path: "/deletePopup",
+  method: "DELETE",
+  handler: httpAction(async (ctx, request) => {
+    if (!(await isAuthorizedAdmin(ctx, request))) {
+      return jsonResponse({ success: false, message: "관리자 인증이 필요합니다." }, 401);
+    }
+    try {
+      const body = await request.json();
+      await ctx.runMutation(internal.popups.remove, {
+        id: body.id as Id<"popups">,
+      });
+      return jsonResponse({ success: true });
+    } catch {
+      return jsonResponse({ success: false, message: "팝업 삭제 중 오류가 발생했습니다." }, 400);
+    }
+  }),
+});
+
 // CORS Preflight Options
 const optionPaths = [
   "/submitConsultation",
@@ -602,6 +722,12 @@ const optionPaths = [
   "/getNotifications",
   "/createNotification",
   "/markAllNotificationsRead",
+  "/getActivePopups",
+  "/getPopups",
+  "/generatePopupUploadUrl",
+  "/createPopup",
+  "/updatePopup",
+  "/deletePopup",
 ];
 for (const path of optionPaths) {
   http.route({ path, method: "OPTIONS", handler: handleOptions });

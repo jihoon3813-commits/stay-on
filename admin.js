@@ -9,9 +9,11 @@ const initAdmin = () => {
   
   const menuBtnList = document.getElementById('menuBtnList');
   const menuBtnInquiry = document.getElementById('menuBtnInquiry');
+  const menuBtnPopups = document.getElementById('menuBtnPopups');
   const menuBtnPassword = document.getElementById('menuBtnPassword');
   const panelList = document.getElementById('panelList');
   const panelInquiry = document.getElementById('panelInquiry');
+  const panelPopups = document.getElementById('panelPopups');
   const panelPassword = document.getElementById('panelPassword');
   const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
   
@@ -439,10 +441,12 @@ const initAdmin = () => {
     currentAdminTab = tab;
     menuBtnList.classList.remove('active');
     menuBtnInquiry.classList.remove('active');
+    if (menuBtnPopups) menuBtnPopups.classList.remove('active');
     menuBtnPassword.classList.remove('active');
     
     panelList.classList.remove('active');
     panelInquiry.classList.remove('active');
+    if (panelPopups) panelPopups.classList.remove('active');
     panelPassword.classList.remove('active');
     
     if (tab === 'list') {
@@ -457,6 +461,12 @@ const initAdmin = () => {
       breadcrumbCurrent.textContent = '1:1 문의 내역 관리';
       await fetchInquiries();
       renderInquiries();
+    } else if (tab === 'popups' && menuBtnPopups && panelPopups) {
+      menuBtnPopups.classList.add('active');
+      panelPopups.classList.add('active');
+      breadcrumbCurrent.textContent = '팝업 관리';
+      await fetchPopups();
+      renderPopups();
     } else {
       menuBtnPassword.classList.add('active');
       panelPassword.classList.add('active');
@@ -467,6 +477,7 @@ const initAdmin = () => {
 
   menuBtnList.addEventListener('click', () => switchTab('list'));
   menuBtnInquiry.addEventListener('click', () => switchTab('inquiry'));
+  if (menuBtnPopups) menuBtnPopups.addEventListener('click', () => switchTab('popups'));
   menuBtnPassword.addEventListener('click', () => switchTab('password'));
 
   // Render requests lists
@@ -899,6 +910,318 @@ const initAdmin = () => {
       renderInquiries();
     }
   });
+
+  // ==========================================
+  // Popup Management (Convex server-only + Storage)
+  // ==========================================
+  let activePopups = [];
+  let pendingImageStorageId = undefined; // undefined = unchanged, null = cleared, string = new storageId
+  let pendingLocalPreviewUrl = '';
+
+  const popupForm = document.getElementById('popupForm');
+  const popupFormTitle = document.getElementById('popupFormTitle');
+  const popupEditId = document.getElementById('popupEditId');
+  const popupImageFile = document.getElementById('popupImageFile');
+  const popupImageUrl = document.getElementById('popupImageUrl');
+  const popupUploadStatus = document.getElementById('popupUploadStatus');
+  const popupClearImageBtn = document.getElementById('popupClearImageBtn');
+  const popupOverlayOpacity = document.getElementById('popupOverlayOpacity');
+  const popupOverlayVal = document.getElementById('popupOverlayVal');
+  const popupTitleInput = document.getElementById('popupTitleInput');
+  const popupBodyInput = document.getElementById('popupBodyInput');
+  const popupLinkUrl = document.getElementById('popupLinkUrl');
+  const popupLinkLabel = document.getElementById('popupLinkLabel');
+  const popupDismissOption = document.getElementById('popupDismissOption');
+  const popupSortOrder = document.getElementById('popupSortOrder');
+  const popupIsActive = document.getElementById('popupIsActive');
+  const popupSubmitBtn = document.getElementById('popupSubmitBtn');
+  const popupCancelEditBtn = document.getElementById('popupCancelEditBtn');
+  const popupCardsList = document.getElementById('popupCardsList');
+  const popupEmptyList = document.getElementById('popupEmptyList');
+  const popupCountBadge = document.getElementById('popupCountBadge');
+
+  const dismissLabelText = (opt) =>
+    opt === 'week' ? '일주일 동안 보지 않기' : opt === 'none' ? '' : '오늘 하루 보지 않기';
+
+  function updatePopupPreview() {
+    if (!popupOverlayOpacity) return;
+    const opacity = Number(popupOverlayOpacity.value || 0);
+    if (popupOverlayVal) popupOverlayVal.textContent = `${opacity}%`;
+    const imgSrc = pendingLocalPreviewUrl || (popupImageUrl ? popupImageUrl.value.trim() : '');
+    const titleVal = popupTitleInput ? popupTitleInput.value.trim() : '';
+    const bodyVal = popupBodyInput ? popupBodyInput.value.trim() : '';
+    const linkVal = popupLinkUrl ? popupLinkUrl.value.trim() : '';
+    const linkLbl = (popupLinkLabel && popupLinkLabel.value.trim()) || (linkVal ? '자세히 보기' : '');
+
+    const imgEl = document.getElementById('popupPreviewImg');
+    const emptyEl = document.getElementById('popupPreviewEmpty');
+    const scrimEl = document.getElementById('popupPreviewScrim');
+    const copyEl = document.getElementById('popupPreviewCopy');
+    const titleEl = document.getElementById('popupPreviewTitle');
+    const bodyEl = document.getElementById('popupPreviewBody');
+    const ctaEl = document.getElementById('popupPreviewCta');
+    const dismissEl = document.getElementById('popupPreviewDismissLabel');
+
+    if (imgEl && emptyEl) {
+      if (imgSrc) {
+        imgEl.src = imgSrc;
+        imgEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        emptyEl.style.display = 'flex';
+      }
+    }
+    if (popupClearImageBtn) {
+      popupClearImageBtn.style.display = imgSrc ? 'inline-block' : 'none';
+    }
+    if (scrimEl) {
+      scrimEl.style.background = `rgba(12, 9, 7, ${(opacity / 100).toFixed(2)})`;
+    }
+    const hasCopy = Boolean(titleVal || bodyVal || linkLbl);
+    if (copyEl) copyEl.style.display = hasCopy ? 'block' : 'none';
+    if (titleEl) { titleEl.textContent = titleVal; titleEl.style.display = titleVal ? 'block' : 'none'; }
+    if (bodyEl) { bodyEl.textContent = bodyVal; bodyEl.style.display = bodyVal ? 'block' : 'none'; }
+    if (ctaEl) { ctaEl.textContent = linkLbl; ctaEl.style.display = linkLbl ? 'inline-block' : 'none'; }
+    if (dismissEl && popupDismissOption) {
+      dismissEl.textContent = dismissLabelText(popupDismissOption.value) || '다시 안 열기 미사용';
+    }
+  }
+
+  function resetPopupForm() {
+    if (!popupForm) return;
+    popupForm.reset();
+    popupEditId.value = '';
+    pendingImageStorageId = undefined;
+    pendingLocalPreviewUrl = '';
+    if (popupOverlayOpacity) popupOverlayOpacity.value = '35';
+    if (popupIsActive) popupIsActive.checked = true;
+    if (popupFormTitle) popupFormTitle.textContent = '새 팝업 등록';
+    if (popupSubmitBtn) popupSubmitBtn.textContent = '팝업 등록';
+    if (popupCancelEditBtn) popupCancelEditBtn.style.display = 'none';
+    if (popupUploadStatus) popupUploadStatus.textContent = '이미지를 선택하거나 아래 URL을 입력하세요.';
+    updatePopupPreview();
+  }
+
+  async function fetchPopups() {
+    if (!IS_CONVEX_CONNECTED) { activePopups = []; return; }
+    try {
+      const res = await fetch(`${CONVEX_SITE_URL}/getPopups`, { headers: adminAuthHeaders(false) });
+      if (res.status === 401) { await handleAdminAuthFailure(); return; }
+      if (!res.ok) { activePopups = []; return; }
+      const data = await res.json();
+      activePopups = (data && Array.isArray(data.popups)) ? data.popups : [];
+    } catch (e) {
+      console.error('Error fetching popups:', e);
+      activePopups = [];
+    }
+  }
+
+  function renderPopups() {
+    if (!popupCardsList || !popupEmptyList) return;
+    if (popupCountBadge) popupCountBadge.textContent = `(${activePopups.length}개)`;
+    if (!activePopups.length) {
+      popupCardsList.innerHTML = '';
+      popupEmptyList.style.display = 'block';
+      return;
+    }
+    popupEmptyList.style.display = 'none';
+    popupCardsList.innerHTML = activePopups.map((p) => {
+      const alpha = ((p.overlayOpacity ?? 35) / 100).toFixed(2);
+      const dismissTxt = p.dismissOption === 'week' ? '일주일' : p.dismissOption === 'none' ? '없음' : '하루';
+      const safeImg = p.resolvedImageUrl ? escapeHtml(p.resolvedImageUrl) : '';
+      return `
+        <div class="popup-admin-item" data-id="${escapeHtml(p._id)}">
+          <div class="popup-admin-thumb">
+            ${safeImg ? `<img src="${safeImg}" alt="${escapeHtml(p.title || '팝업 이미지')}">` : ''}
+            <div class="popup-admin-thumb-scrim" style="background:rgba(12,9,7,${alpha});"></div>
+            <span class="popup-admin-thumb-badge${p.isActive ? '' : ' off'}">${p.isActive ? '노출 중' : '비활성'}</span>
+            ${p.title ? `<span class="popup-admin-thumb-text">${escapeHtml(p.title)}</span>` : ''}
+          </div>
+          <div class="popup-admin-meta">
+            <span>순서: <strong>${p.sortOrder}</strong> · 음영: <strong>${p.overlayOpacity}%</strong></span>
+            <span>다시 안 열기: <strong>${dismissTxt}</strong> · 텍스트: <strong>${(p.title || p.body) ? '있음' : '없음'}</strong></span>
+          </div>
+          <div class="popup-admin-actions">
+            <button type="button" data-popup-act="toggle">${p.isActive ? '끄기' : '켜기'}</button>
+            <button type="button" data-popup-act="edit">수정</button>
+            <button type="button" data-popup-act="delete">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (popupForm) {
+    [popupOverlayOpacity, popupImageUrl, popupTitleInput, popupBodyInput, popupLinkUrl, popupLinkLabel, popupDismissOption].forEach(el => {
+      if (el) el.addEventListener('input', updatePopupPreview);
+      if (el) el.addEventListener('change', updatePopupPreview);
+    });
+
+    if (popupImageFile) {
+      popupImageFile.addEventListener('change', async () => {
+        const file = popupImageFile.files && popupImageFile.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          alert('이미지 파일만 업로드할 수 있습니다.');
+          popupImageFile.value = '';
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          alert('이미지 크기는 10MB 이하만 가능합니다.');
+          popupImageFile.value = '';
+          return;
+        }
+        popupUploadStatus.textContent = '이미지 업로드 중...';
+        if (popupSubmitBtn) popupSubmitBtn.disabled = true;
+        try {
+          const urlRes = await fetch(`${CONVEX_SITE_URL}/generatePopupUploadUrl`, {
+            method: 'POST',
+            headers: adminAuthHeaders(true),
+            body: '{}'
+          });
+          if (urlRes.status === 401) { await handleAdminAuthFailure(); return; }
+          const urlData = await urlRes.json();
+          if (!urlRes.ok || !urlData.uploadUrl) throw new Error('업로드 URL 발급 실패');
+
+          const uploadRes = await fetch(urlData.uploadUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': file.type },
+            body: file
+          });
+          const uploaded = await uploadRes.json();
+          if (!uploadRes.ok || !uploaded.storageId) throw new Error('이미지 저장 실패');
+          pendingImageStorageId = uploaded.storageId;
+          pendingLocalPreviewUrl = URL.createObjectURL(file);
+          popupUploadStatus.textContent = `업로드 완료: ${file.name}`;
+          updatePopupPreview();
+        } catch (err) {
+          console.error(err);
+          popupUploadStatus.textContent = '이미지 업로드에 실패했습니다.';
+          alert('이미지 업로드에 실패했습니다. 다시 시도해 주세요.');
+        } finally {
+          if (popupSubmitBtn) popupSubmitBtn.disabled = false;
+        }
+      });
+    }
+
+    if (popupClearImageBtn) {
+      popupClearImageBtn.addEventListener('click', () => {
+        pendingImageStorageId = null;
+        pendingLocalPreviewUrl = '';
+        if (popupImageFile) popupImageFile.value = '';
+        if (popupImageUrl) popupImageUrl.value = '';
+        if (popupUploadStatus) popupUploadStatus.textContent = '이미지가 제거되었습니다.';
+        updatePopupPreview();
+      });
+    }
+
+    if (popupCancelEditBtn) {
+      popupCancelEditBtn.addEventListener('click', resetPopupForm);
+    }
+
+    popupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!IS_CONVEX_CONNECTED) { alert('Convex 서버 URL이 설정되지 않았습니다.'); return; }
+      const editId = popupEditId.value.trim();
+      const payload = {
+        title: popupTitleInput.value.trim(),
+        body: popupBodyInput.value.trim(),
+        imageUrl: popupImageUrl.value.trim(),
+        linkUrl: popupLinkUrl.value.trim(),
+        linkLabel: popupLinkLabel.value.trim(),
+        overlayOpacity: Number(popupOverlayOpacity.value || 35),
+        dismissOption: popupDismissOption.value,
+        sortOrder: Number(popupSortOrder.value || 0),
+        isActive: Boolean(popupIsActive.checked),
+      };
+      if (pendingImageStorageId !== undefined) {
+        payload.imageStorageId = pendingImageStorageId;
+      }
+      if (!editId && !payload.imageStorageId && !payload.imageUrl && !payload.title && !payload.body) {
+        alert('이미지 또는 텍스트 중 하나 이상 입력해 주세요.');
+        return;
+      }
+      if (popupSubmitBtn) popupSubmitBtn.disabled = true;
+      try {
+        const res = await fetch(`${CONVEX_SITE_URL}/${editId ? 'updatePopup' : 'createPopup'}`, {
+          method: editId ? 'PATCH' : 'POST',
+          headers: adminAuthHeaders(true),
+          body: JSON.stringify(editId ? { id: editId, ...payload } : payload)
+        });
+        if (res.status === 401) { await handleAdminAuthFailure(); return; }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          alert(data.message || '팝업 저장에 실패했습니다.');
+          return;
+        }
+        resetPopupForm();
+        await fetchPopups();
+        renderPopups();
+      } catch (err) {
+        console.error(err);
+        alert('서버와 통신하지 못했습니다.');
+      } finally {
+        if (popupSubmitBtn) popupSubmitBtn.disabled = false;
+      }
+    });
+
+    if (popupCardsList) {
+      popupCardsList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-popup-act]');
+        if (!btn) return;
+        const itemEl = btn.closest('.popup-admin-item');
+        if (!itemEl) return;
+        const id = itemEl.dataset.id;
+        const popup = activePopups.find(p => p._id === id);
+        if (!popup) return;
+        const act = btn.dataset.popupAct;
+
+        if (act === 'edit') {
+          popupEditId.value = popup._id;
+          popupTitleInput.value = popup.title || '';
+          popupBodyInput.value = popup.body || '';
+          popupImageUrl.value = popup.imageUrl || '';
+          popupLinkUrl.value = popup.linkUrl || '';
+          popupLinkLabel.value = popup.linkLabel || '';
+          popupOverlayOpacity.value = String(popup.overlayOpacity ?? 35);
+          popupDismissOption.value = popup.dismissOption || 'day';
+          popupSortOrder.value = String(popup.sortOrder ?? 0);
+          popupIsActive.checked = Boolean(popup.isActive);
+          pendingImageStorageId = undefined;
+          pendingLocalPreviewUrl = popup.resolvedImageUrl || '';
+          popupFormTitle.textContent = '팝업 수정';
+          popupSubmitBtn.textContent = '수정 저장';
+          popupCancelEditBtn.style.display = 'inline-block';
+          popupUploadStatus.textContent = popup.imageStorageId ? '현재 업로드된 이미지가 적용되어 있습니다.' : '새 이미지를 업로드하거나 URL을 수정하세요.';
+          updatePopupPreview();
+          popupForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (act === 'toggle') {
+          const res = await fetch(`${CONVEX_SITE_URL}/updatePopup`, {
+            method: 'PATCH',
+            headers: adminAuthHeaders(true),
+            body: JSON.stringify({ id, isActive: !popup.isActive })
+          });
+          if (res.status === 401) { await handleAdminAuthFailure(); return; }
+          await fetchPopups();
+          renderPopups();
+        } else if (act === 'delete') {
+          if (!confirm('이 팝업을 삭제하시겠습니까?')) return;
+          const res = await fetch(`${CONVEX_SITE_URL}/deletePopup`, {
+            method: 'DELETE',
+            headers: adminAuthHeaders(true),
+            body: JSON.stringify({ id })
+          });
+          if (res.status === 401) { await handleAdminAuthFailure(); return; }
+          if (popupEditId.value === id) resetPopupForm();
+          await fetchPopups();
+          renderPopups();
+        }
+      });
+    }
+
+    updatePopupPreview();
+  }
 
   // Change Password Form (managed server-side in Convex; local password storage disabled)
   if (pwdChangeForm) {

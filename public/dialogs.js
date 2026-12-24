@@ -12,11 +12,6 @@ dlg.addEventListener('close',()=>{
  document.body.classList.remove('locked');
  if(dlg.classList.contains('catalog-embed')){dlg.innerHTML='';dlg.className='';}
 });
-dlg.addEventListener('click',event=>{
- if(event.target!==dlg)return;
- const r=dlg.getBoundingClientRect();
- if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dlg.close();
-});
 const tabs=(items,key,i)=>`<div class="tabs">${items.map((t,j)=>`<button data-action="${key}:${j}" aria-pressed="${i===j}">${t}</button>`).join('')}</div>`;
 function detail(i){
  const s=services[i];

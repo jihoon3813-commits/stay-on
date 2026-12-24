@@ -74,4 +74,19 @@ export default defineSchema({
     isRead: v.boolean(),
     createdAt: v.string(),
   }).index("by_email", ["email"]),
+
+  popups: defineTable({
+    title: v.optional(v.string()),
+    body: v.optional(v.string()),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    linkUrl: v.optional(v.string()),
+    linkLabel: v.optional(v.string()),
+    overlayOpacity: v.number(), // 0 ~ 85 (%)
+    dismissOption: v.string(), // 'day' | 'week' | 'none'
+    sortOrder: v.number(),
+    isActive: v.boolean(),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  }).index("by_isActive_and_sortOrder", ["isActive", "sortOrder"]),
 });
