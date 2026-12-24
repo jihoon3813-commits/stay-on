@@ -306,6 +306,11 @@ th,td{border:1px solid var(--line);padding:11px 14px;font-size:.96rem}
 th{background:var(--wash);width:32%;font-weight:600}
 th.category{background:var(--night);color:var(--paper)}
 dialog.catalog{width:min(95vw,1260px);max-height:96svh}
+dialog.catalog-embed{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:#0d0a08;overflow:hidden}
+dialog.catalog-embed[open]{animation:catalogFade .22s ease-out}
+dialog.catalog-embed::backdrop{background:rgba(10,7,5,.92);backdrop-filter:blur(6px)}
+@keyframes catalogFade{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
+.catalog-frame{display:block;width:100%;height:100%;border:0;background:#0d0a08}
 .catalog .d-head{padding-block:17px}
 .catalog .d-head h2{font-size:1.35rem}
 .catalog .d-content{padding:0 24px 15px}

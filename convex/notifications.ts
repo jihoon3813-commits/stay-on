@@ -1,14 +1,19 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import { sanitizeText } from "./authUtil";
+import { getUserBySessionToken } from "./users";
 
-export const registerPushToken = mutation({
+export const registerPushToken = internalMutation({
   args: {
-    email: v.string(),
+    sessionToken: v.optional(v.string()),
     token: v.string(),
     platform: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) {
+      return { success: false, message: "로그인이 필요합니다." };
+    }
     const existing = await ctx.db
       .query("pushTokens")
       .withIndex("by_token", (q) => q.eq("token", args.token))
@@ -17,37 +22,38 @@ export const registerPushToken = mutation({
     const now = new Date().toISOString();
     if (existing) {
       await ctx.db.patch(existing._id, {
-        email,
-        platform: args.platform,
+        email: user.email,
+        platform: sanitizeText(args.platform, 20),
         updatedAt: now,
       });
       return { success: true, id: existing._id };
     }
 
     const id = await ctx.db.insert("pushTokens", {
-      email,
-      token: args.token,
-      platform: args.platform,
+      email: user.email,
+      token: sanitizeText(args.token, 512),
+      platform: sanitizeText(args.platform, 20),
       updatedAt: now,
     });
     return { success: true, id };
   },
 });
 
-export const create = mutation({
+export const createForSession = internalMutation({
   args: {
-    email: v.string(),
+    sessionToken: v.string(),
     title: v.string(),
     body: v.string(),
     type: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return { success: false, message: "로그인이 필요합니다." };
     const id = await ctx.db.insert("notifications", {
-      email,
-      title: args.title,
-      body: args.body,
-      type: args.type,
+      email: user.email,
+      title: sanitizeText(args.title, 100),
+      body: sanitizeText(args.body, 500),
+      type: sanitizeText(args.type, 30),
       isRead: false,
       createdAt: new Date().toISOString(),
     });
@@ -55,40 +61,33 @@ export const create = mutation({
   },
 });
 
-export const listByEmail = query({
+export const listBySession = internalQuery({
   args: {
-    email: v.string(),
+    sessionToken: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
-    return await ctx.db
-      .query("notifications")
-      .withIndex("by_email", (q) => q.eq("email", email))
-      .order("desc")
-      .take(50);
-  },
-});
-
-export const markAsRead = mutation({
-  args: {
-    id: v.id("notifications"),
-  },
-  handler: async (ctx, args) => {
-    await ctx.db.patch(args.id, { isRead: true });
-    return { success: true };
-  },
-});
-
-export const markAllAsRead = mutation({
-  args: {
-    email: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return { ok: false as const, items: [] };
     const items = await ctx.db
       .query("notifications")
-      .withIndex("by_email", (q) => q.eq("email", email))
-      .collect();
+      .withIndex("by_email", (q) => q.eq("email", user.email))
+      .order("desc")
+      .take(50);
+    return { ok: true as const, items };
+  },
+});
+
+export const markAllAsReadBySession = internalMutation({
+  args: {
+    sessionToken: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return { success: false };
+    const items = await ctx.db
+      .query("notifications")
+      .withIndex("by_email", (q) => q.eq("email", user.email))
+      .take(200);
     for (const item of items) {
       if (!item.isRead) {
         await ctx.db.patch(item._id, { isRead: true });

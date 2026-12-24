@@ -58,7 +58,8 @@ function form(inquiry=false,topic=-1,plan=-1){
  <p>${inquiry?'문의 답변을 위해 성명, 연락처와 문의 내용':'멤버십 상담을 위해 성명, 연락처, 관심 혜택과 희망 시간'}을 수집합니다. ${inquiry?'문의 처리':'상담'} 완료 후 6개월간 보관하고 파기 요청 시 즉시 삭제합니다.</p></details>
  <label class="consent"><input type="checkbox" required>개인정보 수집 및 이용에 동의합니다. (필수)</label>
  <button class="btn" type="submit">${inquiry?'문의 제출하기':'혜택 상담 신청하기'}</button>
- <small class="demo">미리보기용 양식입니다. 입력한 정보는 외부로 전송되지 않습니다.</small>
+ <p class="form-error" role="alert" hidden></p>
+ <small class="demo">${convexApi.isConnected?'입력하신 정보는 상담·문의 접수 목적으로만 안전하게 저장됩니다.':'미리보기용 양식입니다. 입력한 정보는 외부로 전송되지 않습니다.'}</small>
  </form>`
 }
 function apply(){

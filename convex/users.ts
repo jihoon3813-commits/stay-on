@@ -1,7 +1,51 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
+import {
+  generateMemberNumber,
+  generateSessionToken,
+  hashPassword,
+  sanitizeText,
+  sha256Hex,
+  verifyPassword,
+} from "./authUtil";
 
-export const register = mutation({
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+
+function publicUser(user: Doc<"users">) {
+  return {
+    id: user._id,
+    email: user.email,
+    name: user.name,
+    phone: user.phone,
+    zipcode: user.zipcode || "",
+    address: user.address || "",
+    detailAddress: user.detailAddress || "",
+    memberNumber: user.memberNumber || "SL  0000  0000",
+    planIndex: typeof user.planIndex === "number" ? user.planIndex : 0,
+    role: user.role || "user",
+    createdAt: user.createdAt,
+  };
+}
+
+export async function getUserBySessionToken(
+  ctx: QueryCtx | MutationCtx,
+  sessionToken: string | undefined | null,
+): Promise<Doc<"users"> | null> {
+  if (!sessionToken || sessionToken.length < 32) return null;
+  const tokenHash = await sha256Hex(sessionToken);
+  const session = await ctx.db
+    .query("sessions")
+    .withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
+    .unique();
+  if (!session) return null;
+  if (session.expiresAt <= Date.now()) return null;
+  const user = await ctx.db.get(session.userId);
+  return user ?? null;
+}
+
+export const register = internalMutation({
   args: {
     email: v.string(),
     password: v.string(),
@@ -12,7 +56,23 @@ export const register = mutation({
     detailAddress: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const email = sanitizeText(args.email, 160).toLowerCase();
+    const name = sanitizeText(args.name, 60);
+    const phone = sanitizeText(args.phone, 24);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { success: false, message: "올바른 이메일 주소를 입력해 주세요." };
+    }
+    if (!args.password || args.password.length < 8 || args.password.length > 128) {
+      return { success: false, message: "비밀번호는 8자 이상으로 입력해 주세요." };
+    }
+    if (!name) {
+      return { success: false, message: "이름을 입력해 주세요." };
+    }
+    if (!/^[0-9]{8,12}$/.test(phone.replace(/[^0-9]/g, ""))) {
+      return { success: false, message: "올바른 연락처를 입력해 주세요." };
+    }
+
     const existing = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", email))
@@ -22,128 +82,245 @@ export const register = mutation({
       return { success: false, message: "이미 가입된 이메일 주소입니다." };
     }
 
+    const passwordHash = await hashPassword(args.password);
+    const memberNumber = generateMemberNumber();
+    const createdAt = new Date().toISOString();
+
     const userId = await ctx.db.insert("users", {
       email,
-      password: args.password,
-      name: args.name.trim(),
-      phone: args.phone.trim(),
-      zipcode: args.zipcode ? args.zipcode.trim() : undefined,
-      address: args.address ? args.address.trim() : undefined,
-      detailAddress: args.detailAddress ? args.detailAddress.trim() : undefined,
+      password: passwordHash,
+      name,
+      phone,
+      zipcode: args.zipcode ? sanitizeText(args.zipcode, 20) : undefined,
+      address: args.address ? sanitizeText(args.address, 200) : undefined,
+      detailAddress: args.detailAddress
+        ? sanitizeText(args.detailAddress, 200)
+        : undefined,
+      memberNumber,
+      planIndex: 0,
       role: "user",
-      createdAt: new Date().toISOString(),
+      createdAt,
     });
+
+    const sessionToken = generateSessionToken();
+    const tokenHash = await sha256Hex(sessionToken);
+    const now = Date.now();
+    await ctx.db.insert("sessions", {
+      userId,
+      tokenHash,
+      createdAt: now,
+      expiresAt: now + SESSION_TTL_MS,
+    });
+
+    const user = await ctx.db.get(userId);
+    if (!user) {
+      return { success: false, message: "회원가입 처리 중 오류가 발생했습니다." };
+    }
 
     return {
       success: true,
       message: "회원가입이 완료되었습니다.",
-      user: {
-        id: userId,
-        email,
-        name: args.name.trim(),
-        phone: args.phone.trim(),
-        address: args.address || "",
-        detailAddress: args.detailAddress || "",
-      },
+      sessionToken,
+      user: publicUser(user),
     };
   },
 });
 
-export const login = mutation({
+export const login = internalMutation({
   args: {
     email: v.string(),
     password: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const email = sanitizeText(args.email, 160).toLowerCase();
     const user = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", email))
       .unique();
 
-    if (!user) {
-      return { success: false, message: "가입되지 않은 이메일이거나 비밀번호가 일치하지 않습니다." };
+    if (!user || !args.password) {
+      return {
+        success: false,
+        message: "이메일 또는 비밀번호가 올바르지 않습니다.",
+      };
     }
 
-    if (user.password !== args.password) {
-      return { success: false, message: "이메일 또는 비밀번호가 올바르지 않습니다." };
+    const check = await verifyPassword(args.password, user.password);
+    if (!check.ok) {
+      return {
+        success: false,
+        message: "이메일 또는 비밀번호가 올바르지 않습니다.",
+      };
     }
+
+    if (check.needsUpgrade) {
+      const upgradedHash = await hashPassword(args.password);
+      await ctx.db.patch(user._id, { password: upgradedHash });
+    }
+
+    const sessionToken = generateSessionToken();
+    const tokenHash = await sha256Hex(sessionToken);
+    const now = Date.now();
+    await ctx.db.insert("sessions", {
+      userId: user._id,
+      tokenHash,
+      createdAt: now,
+      expiresAt: now + SESSION_TTL_MS,
+    });
 
     return {
       success: true,
       message: "로그인되었습니다.",
-      user: {
-        id: user._id,
-        email: user.email,
-        name: user.name,
-        phone: user.phone,
-        address: user.address || "",
-        detailAddress: user.detailAddress || "",
-        role: user.role || "user",
-      },
+      sessionToken,
+      user: publicUser(user),
     };
   },
 });
 
-export const getMe = query({
+export const logout = internalMutation({
   args: {
-    email: v.string(),
+    sessionToken: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_email", (q) => q.eq("email", email))
-      .unique();
-
-    if (!user) {
-      return null;
+    if (!args.sessionToken || args.sessionToken.length < 32) {
+      return { success: true };
     }
+    const tokenHash = await sha256Hex(args.sessionToken);
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
+      .unique();
+    if (session) {
+      await ctx.db.delete(session._id);
+    }
+    return { success: true };
+  },
+});
 
+export const getMeBySession = internalQuery({
+  args: {
+    sessionToken: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return null;
+    return publicUser(user);
+  },
+});
+
+export const listSavedBenefitsBySession = internalQuery({
+  args: {
+    sessionToken: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return { ok: false as const, items: [] as number[] };
+    const rows = await ctx.db
+      .query("savedBenefits")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .take(100);
     return {
-      id: user._id,
-      email: user.email,
-      name: user.name,
-      phone: user.phone,
-      address: user.address || "",
-      detailAddress: user.detailAddress || "",
-      role: user.role || "user",
+      ok: true as const,
+      items: rows.map((r) => r.benefitIndex),
     };
   },
 });
 
-export const list = query({
-  args: {},
-  handler: async (ctx) => {
-    return await ctx.db.query("users").collect();
+export const toggleSavedBenefitBySession = internalMutation({
+  args: {
+    sessionToken: v.string(),
+    benefitIndex: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user) return { ok: false as const, saved: false, items: [] as number[] };
+    if (
+      !Number.isInteger(args.benefitIndex) ||
+      args.benefitIndex < 0 ||
+      args.benefitIndex > 50
+    ) {
+      return { ok: false as const, saved: false, items: [] as number[] };
+    }
+
+    const existing = await ctx.db
+      .query("savedBenefits")
+      .withIndex("by_userId_and_benefitIndex", (q) =>
+        q.eq("userId", user._id).eq("benefitIndex", args.benefitIndex),
+      )
+      .unique();
+
+    let saved = false;
+    if (existing) {
+      await ctx.db.delete(existing._id);
+      saved = false;
+    } else {
+      await ctx.db.insert("savedBenefits", {
+        userId: user._id,
+        benefitIndex: args.benefitIndex,
+        createdAt: new Date().toISOString(),
+      });
+      saved = true;
+    }
+
+    const rows = await ctx.db
+      .query("savedBenefits")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .take(100);
+    return {
+      ok: true as const,
+      saved,
+      items: rows.map((r) => r.benefitIndex),
+    };
   },
 });
 
-export const deleteAccount = mutation({
+export const deleteAccount = internalMutation({
   args: {
     email: v.string(),
     password: v.string(),
   },
   handler: async (ctx, args) => {
-    const email = args.email.trim().toLowerCase();
+    const email = sanitizeText(args.email, 160).toLowerCase();
     const user = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", email))
       .unique();
 
-    if (!user) {
-      return { success: false, message: "일치하는 회원 정보를 찾을 수 없습니다." };
+    if (!user || !args.password) {
+      return {
+        success: false,
+        message: "일치하는 회원 정보를 찾을 수 없습니다.",
+      };
     }
 
-    if (user.password !== args.password) {
+    const check = await verifyPassword(args.password, user.password);
+    if (!check.ok) {
       return { success: false, message: "비밀번호가 일치하지 않습니다." };
+    }
+
+    // Remove associated sessions
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .take(100);
+    for (const s of sessions) {
+      await ctx.db.delete(s._id);
+    }
+
+    // Remove associated saved benefits
+    const savedRows = await ctx.db
+      .query("savedBenefits")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .take(100);
+    for (const b of savedRows) {
+      await ctx.db.delete(b._id);
     }
 
     // Remove associated push tokens
     const tokens = await ctx.db
       .query("pushTokens")
       .withIndex("by_email", (q) => q.eq("email", email))
-      .collect();
+      .take(100);
     for (const t of tokens) {
       await ctx.db.delete(t._id);
     }
@@ -152,7 +329,7 @@ export const deleteAccount = mutation({
     const notifs = await ctx.db
       .query("notifications")
       .withIndex("by_email", (q) => q.eq("email", email))
-      .collect();
+      .take(200);
     for (const n of notifs) {
       await ctx.db.delete(n._id);
     }

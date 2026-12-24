@@ -66,7 +66,7 @@ addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select'))return;
  const diff=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
  if(!diff)return;
- if(dlg.open){if(dlg.classList.contains('catalog')&&magnify===1)catalog(catIndex+diff)}
+ if(dlg.open){if(dlg.classList.contains('catalog')&&!dlg.classList.contains('catalog-embed')&&magnify===1)catalog(catIndex+diff)}
  else if(e.target.closest('.benefit-tabs')){const b=$$('.benefit-tabs button'),i=(b.indexOf(e.target)+diff+b.length)%b.length;benefit(i);b[i].focus()}
  else if(!classic&&!$("#page").hidden&&scrollY<100)slide(currentSlide+diff);
 });
@@ -75,5 +75,5 @@ function swipe(target,cb){
  target.addEventListener('touchend',e=>{const dx=x-e.changedTouches[0].clientX,dy=y-e.changedTouches[0].clientY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)cb(Math.sign(dx))},{passive:true})
 }
 if(!classic)swipe($('.hero'),diff=>slide(currentSlide+diff));
-swipe(dlg,diff=>{if(dlg.classList.contains('catalog')&&magnify===1)catalog(catIndex+diff)});
+swipe(dlg,diff=>{if(dlg.classList.contains('catalog')&&!dlg.classList.contains('catalog-embed')&&magnify===1)catalog(catIndex+diff)});
 

@@ -56,12 +56,40 @@ function loungeMembership(){
  </div>${statrow}</div></section>`;
 }
 function loungePlans(){
+ const tiers=[
+  ['TIER I','가입 안내','맞춤 상담 안내','플랜 조건·혜택 범위 개별 확인','상담 신청하기'],
+  ['TIER II','전담 설계','맞춤 상담 안내','가족 구성·이용 목적 맞춤 설계','추천 플랜 상담하기'],
+  ['TIER III','VVIP 의전','개별 상담 안내','전담 컨시어지 1:1 의전 설계','프리미엄 상담하기']
+ ];
  return `<section id="plans" class="block"><div class="wrap">
  <div class="plans-lead">${heading('Membership Plans','멤버십 플랜')}<p>생활에 맞는 혜택을 살펴보세요.<br>가입 금액은 상담을 통해 안내합니다.</p></div>
- <div class="plan-menu">${plans.map(([name,cat,who,items],i)=>`<article>
- <div class="plan-name"><span>${cat}</span><h3 lang="en">${name.replace(' Life',' <em>Life</em>')}</h3>${i===1?`<span class="recommend">${icon('diamond')} 추천 플랜</span>`:''}<p>${who}</p></div>
- <ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul>
- ${act('plan:'+i,'상담하기','btn outline')}</article>`).join('')}</div>
+ <div class="plan-cards">${plans.map(([name,cat,who,items],i)=>{
+  const [tier,priceLabel,priceVal,priceNote,cta]=tiers[i];
+  const featured=i===1;
+  const premium=i===2;
+  return `<article class="plan-card${featured?' is-featured':''}${premium?' is-premium':''}">
+   <div class="plan-card-top">
+    <span class="plan-tier" lang="en">${tier}</span>
+    ${featured?`<span class="recommend">${icon('diamond')} 추천 플랜</span>`:`<span class="plan-cat">${cat}</span>`}
+   </div>
+   <div class="plan-name">
+    ${featured?`<span class="plan-cat">${cat}</span>`:''}
+    <h3 lang="en">${name.replace(' Life',' <em>Life</em>')}</h3>
+    <p>${who}</p>
+   </div>
+   <div class="plan-price">
+    <span class="plan-price-label">${priceLabel}</span>
+    <strong>${priceVal}</strong>
+    <small>${priceNote}</small>
+   </div>
+   <div class="plan-features">
+    <span class="plan-features-label">주요 포함 혜택</span>
+    <ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul>
+   </div>
+   <div class="plan-card-foot">${act('plan:'+i,cta,featured?'btn plan-btn-gold':premium?'btn plan-btn-dark':'btn plan-btn-outline')}</div>
+  </article>`;
+ }).join('')}</div>
+ <p class="plans-footnote">모든 플랜은 구독형 멤버십이며, 선불식 할부거래 상품에 해당하지 않습니다. · 전화 상담 <a href="tel:${contact.tel}">${contact.tel}</a></p>
  </div></section>`
 }
 

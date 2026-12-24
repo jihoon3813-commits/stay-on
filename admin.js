@@ -38,69 +38,129 @@ const initAdmin = () => {
   
   const liveTimeClock = document.getElementById('liveTimeClock');
 
-  // Convex Integration Configuration (Configure VITE_CONVEX_SITE_URL when connecting a new Convex backend)
+  // Convex Integration Configuration (dev build -> dev deployment, prod build -> prod deployment)
   const CONVEX_SITE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_CONVEX_SITE_URL
     ? import.meta.env.VITE_CONVEX_SITE_URL.trim().replace(/\/+$/, '')
     : '');
+  const APP_ENV = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_APP_ENV
+    ? String(import.meta.env.VITE_APP_ENV).trim().toLowerCase()
+    : 'development');
   const IS_CONVEX_CONNECTED = Boolean(CONVEX_SITE_URL);
+  const ADMIN_TOKEN_KEY = 'stayon_admin_token';
+  const getAdminToken = () => sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  const setAdminToken = (token) => {
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  };
+  const adminAuthHeaders = (withJson = false) => {
+    const headers = withJson ? { 'Content-Type': 'application/json' } : {};
+    const token = getAdminToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  };
+
+  const envBadge = document.getElementById('adminEnvBadge');
+  if (envBadge) {
+    const envLabel = APP_ENV === 'production' ? '운영 서버' : '개발 서버';
+    envBadge.textContent = IS_CONVEX_CONNECTED
+      ? `${envLabel} 연결 (${CONVEX_SITE_URL.replace(/^https?:\/\//, '')})`
+      : 'Convex 서버 URL이 설정되지 않았습니다.';
+  }
 
   let activeConsultations = [];
   let activeInquiries = [];
+  let lastServerError = '';
+
+  function showServerError(message) {
+    lastServerError = message || '';
+    if (!lastServerError) return;
+    console.warn('[admin]', lastServerError);
+  }
+
+  async function handleAdminAuthFailure() {
+    setAdminToken('');
+    sessionStorage.removeItem('stayon_admin_logged_in');
+    activeConsultations = [];
+    activeInquiries = [];
+    hideDashboard();
+    const errEl = document.getElementById('loginError');
+    if (errEl) {
+      errEl.textContent = '관리자 권한이 필요하거나 세션이 만료되었습니다. 관리자 계정(role: admin)으로 다시 로그인해 주세요.';
+      errEl.style.display = 'block';
+    }
+  }
 
   async function fetchConsultations() {
     if (!IS_CONVEX_CONNECTED) {
-      activeConsultations = JSON.parse(localStorage.getItem('stayon_consultations') || '[]');
+      activeConsultations = [];
+      showServerError('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      const res = await fetch(`${CONVEX_SITE_URL}/getConsultations`);
-      if (res.ok) {
-        const data = await res.json();
-        activeConsultations = data.map(item => ({
-          id: item._id,
-          userName: item.userName,
-          userPhone: item.userPhone,
-          interestBenefit: item.interestBenefit,
-          consultTime: item.consultTime,
-          status: item.status || '대기중',
-          date: item.date
-        }));
-        localStorage.setItem('stayon_consultations', JSON.stringify(activeConsultations));
+      const res = await fetch(`${CONVEX_SITE_URL}/getConsultations`, {
+        headers: adminAuthHeaders(false)
+      });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
       }
+      if (!res.ok) {
+        activeConsultations = [];
+        showServerError('상담 내역을 서버에서 불러오지 못했습니다.');
+        return;
+      }
+      const data = await res.json();
+      activeConsultations = (Array.isArray(data) ? data : []).map(item => ({
+        id: item._id,
+        userName: item.userName,
+        userPhone: item.userPhone,
+        interestBenefit: item.interestBenefit,
+        consultTime: item.consultTime,
+        status: item.status || '대기중',
+        date: item.date
+      }));
+      lastServerError = '';
     } catch (e) {
-      console.error('Error fetching consultations from Convex, falling back to local:', e);
-      activeConsultations = JSON.parse(localStorage.getItem('stayon_consultations') || '[]');
+      activeConsultations = [];
+      console.error('Error fetching consultations from Convex:', e);
+      showServerError('서버와 통신할 수 없습니다.');
     }
   }
 
   async function fetchInquiries() {
     if (!IS_CONVEX_CONNECTED) {
-      activeInquiries = JSON.parse(localStorage.getItem('stayon_inquiries') || '[]');
+      activeInquiries = [];
+      showServerError('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      const res = await fetch(`${CONVEX_SITE_URL}/getInquiries`);
-      if (res.ok) {
-        const data = await res.json();
-        activeInquiries = data.map(item => ({
-          id: item._id,
-          userName: item.userName,
-          userPhone: item.userPhone,
-          message: item.message,
-          status: item.status || '대기중',
-          date: item.date
-        }));
-        localStorage.setItem('stayon_inquiries', JSON.stringify(activeInquiries));
+      const res = await fetch(`${CONVEX_SITE_URL}/getInquiries`, {
+        headers: adminAuthHeaders(false)
+      });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
       }
+      if (!res.ok) {
+        activeInquiries = [];
+        showServerError('1:1 문의 내역을 서버에서 불러오지 못했습니다.');
+        return;
+      }
+      const data = await res.json();
+      activeInquiries = (Array.isArray(data) ? data : []).map(item => ({
+        id: item._id,
+        userName: item.userName,
+        userPhone: item.userPhone,
+        message: item.message,
+        status: item.status || '대기중',
+        date: item.date
+      }));
+      lastServerError = '';
     } catch (e) {
-      console.error('Error fetching inquiries from Convex, falling back to local:', e);
-      activeInquiries = JSON.parse(localStorage.getItem('stayon_inquiries') || '[]');
+      activeInquiries = [];
+      console.error('Error fetching inquiries from Convex:', e);
+      showServerError('서버와 통신할 수 없습니다.');
     }
-  }
-
-  // Initialize admin password if not set
-  if (!localStorage.getItem('stayon_admin_password')) {
-    localStorage.setItem('stayon_admin_password', 'admin1234');
   }
 
   // Live clock updates
@@ -116,30 +176,80 @@ const initAdmin = () => {
   setInterval(updateClock, 1000);
   updateClock();
 
-  // Session Verification
-  const isAdminSessionActive = sessionStorage.getItem('stayon_admin_logged_in') === 'true';
+  // Session Verification (server token required)
+  const isAdminSessionActive = Boolean(getAdminToken()) && sessionStorage.getItem('stayon_admin_logged_in') === 'true';
   if (isAdminSessionActive) {
     showDashboard();
   }
 
-  // Form Handler: Login
-  loginForm.addEventListener('submit', (e) => {
+  // Form Handler: Server-backed Admin Login
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
-    const storedPassword = localStorage.getItem('stayon_admin_password') || 'admin1234';
+    const email = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl = document.getElementById('loginError');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const showLoginErr = (msg) => {
+      if (errEl) {
+        errEl.textContent = msg || '';
+        errEl.style.display = msg ? 'block' : 'none';
+      } else if (msg) {
+        alert(msg);
+      }
+    };
 
-    if ((username === 'admin' && password === storedPassword) || (username === 'guest' && password === '1111')) {
+    showLoginErr('');
+    if (!IS_CONVEX_CONNECTED) {
+      showLoginErr('Convex 서버 URL이 설정되지 않았습니다.');
+      return;
+    }
+
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'SIGNING IN...'; }
+    try {
+      const res = await fetch(`${CONVEX_SITE_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.sessionToken) {
+        showLoginErr(data.message || '이메일 또는 비밀번호가 올바르지 않습니다.');
+        return;
+      }
+      if (!data.user || data.user.role !== 'admin') {
+        await fetch(`${CONVEX_SITE_URL}/logout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.sessionToken}` },
+          body: '{}'
+        }).catch(() => {});
+        showLoginErr('관리자 권한(role: admin)이 없는 계정입니다.');
+        return;
+      }
+      setAdminToken(data.sessionToken);
       sessionStorage.setItem('stayon_admin_logged_in', 'true');
       showDashboard();
-    } else {
-      alert('아이디 또는 비밀번호가 올바르지 않습니다.');
+    } catch (err) {
+      console.error('Admin login error:', err);
+      showLoginErr('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'SIGN IN'; }
     }
   });
 
   // Event Handler: Logout
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = getAdminToken();
+    if (IS_CONVEX_CONNECTED && token) {
+      await fetch(`${CONVEX_SITE_URL}/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: '{}'
+      }).catch(() => {});
+    }
+    setAdminToken('');
     sessionStorage.removeItem('stayon_admin_logged_in');
+    activeConsultations = [];
+    activeInquiries = [];
     hideDashboard();
   };
   logoutBtn.addEventListener('click', handleLogout);
@@ -492,25 +602,30 @@ const initAdmin = () => {
     });
   }
 
-  // Update status
+  // Update status (server-only)
   async function updateRequestStatus(id, newStatus) {
     if (!IS_CONVEX_CONNECTED) {
-      const list = JSON.parse(localStorage.getItem('stayon_consultations') || '[]').map(item =>
-        String(item.id) === String(id) ? { ...item, status: newStatus } : item
-      );
-      localStorage.setItem('stayon_consultations', JSON.stringify(list));
-      await fetchConsultations();
-      renderRequests();
+      alert('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      await fetch(`${CONVEX_SITE_URL}/updateConsultationStatus`, {
+      const res = await fetch(`${CONVEX_SITE_URL}/updateConsultationStatus`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminAuthHeaders(true),
         body: JSON.stringify({ id, status: newStatus })
       });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
+      }
+      if (!res.ok) {
+        alert('상태 변경에 실패했습니다.');
+        return;
+      }
     } catch (e) {
       console.error('Error updating status in Convex:', e);
+      alert('서버와 통신하지 못했습니다.');
+      return;
     }
     await fetchConsultations();
     renderRequests();
@@ -518,22 +633,27 @@ const initAdmin = () => {
 
   async function deleteRequest(id) {
     if (!IS_CONVEX_CONNECTED) {
-      const list = JSON.parse(localStorage.getItem('stayon_consultations') || '[]').filter(item =>
-        String(item.id) !== String(id)
-      );
-      localStorage.setItem('stayon_consultations', JSON.stringify(list));
-      await fetchConsultations();
-      renderRequests();
+      alert('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      await fetch(`${CONVEX_SITE_URL}/deleteConsultation`, {
+      const res = await fetch(`${CONVEX_SITE_URL}/deleteConsultation`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminAuthHeaders(true),
         body: JSON.stringify({ id })
       });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
+      }
+      if (!res.ok) {
+        alert('삭제에 실패했습니다.');
+        return;
+      }
     } catch (e) {
       console.error('Error deleting from Convex:', e);
+      alert('서버와 통신하지 못했습니다.');
+      return;
     }
     await fetchConsultations();
     renderRequests();
@@ -548,17 +668,26 @@ const initAdmin = () => {
   clearAllBtn.addEventListener('click', async () => {
     if (confirm('정말로 전체 상담 신청 내역을 비우시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
       if (!IS_CONVEX_CONNECTED) {
-        localStorage.setItem('stayon_consultations', '[]');
-        await fetchConsultations();
-        renderRequests();
+        alert('Convex 서버 URL이 설정되지 않았습니다.');
         return;
       }
       try {
-        await fetch(`${CONVEX_SITE_URL}/clearAllConsultations`, {
-          method: 'DELETE'
+        const res = await fetch(`${CONVEX_SITE_URL}/clearAllConsultations`, {
+          method: 'DELETE',
+          headers: adminAuthHeaders(false)
         });
+        if (res.status === 401) {
+          await handleAdminAuthFailure();
+          return;
+        }
+        if (!res.ok) {
+          alert('전체 삭제에 실패했습니다.');
+          return;
+        }
       } catch (e) {
         console.error('Error clearing consultations in Convex:', e);
+        alert('서버와 통신하지 못했습니다.');
+        return;
       }
       await fetchConsultations();
       renderRequests();
@@ -683,22 +812,27 @@ const initAdmin = () => {
 
   async function updateInquiryStatus(id, newStatus) {
     if (!IS_CONVEX_CONNECTED) {
-      const list = JSON.parse(localStorage.getItem('stayon_inquiries') || '[]').map(item =>
-        String(item.id) === String(id) ? { ...item, status: newStatus } : item
-      );
-      localStorage.setItem('stayon_inquiries', JSON.stringify(list));
-      await fetchInquiries();
-      renderInquiries();
+      alert('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      await fetch(`${CONVEX_SITE_URL}/updateInquiryStatus`, {
+      const res = await fetch(`${CONVEX_SITE_URL}/updateInquiryStatus`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminAuthHeaders(true),
         body: JSON.stringify({ id, status: newStatus })
       });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
+      }
+      if (!res.ok) {
+        alert('상태 변경에 실패했습니다.');
+        return;
+      }
     } catch (e) {
       console.error('Error updating status in Convex:', e);
+      alert('서버와 통신하지 못했습니다.');
+      return;
     }
     await fetchInquiries();
     renderInquiries();
@@ -706,22 +840,27 @@ const initAdmin = () => {
 
   async function deleteInquiry(id) {
     if (!IS_CONVEX_CONNECTED) {
-      const list = JSON.parse(localStorage.getItem('stayon_inquiries') || '[]').filter(item =>
-        String(item.id) !== String(id)
-      );
-      localStorage.setItem('stayon_inquiries', JSON.stringify(list));
-      await fetchInquiries();
-      renderInquiries();
+      alert('Convex 서버 URL이 설정되지 않았습니다.');
       return;
     }
     try {
-      await fetch(`${CONVEX_SITE_URL}/deleteInquiry`, {
+      const res = await fetch(`${CONVEX_SITE_URL}/deleteInquiry`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminAuthHeaders(true),
         body: JSON.stringify({ id })
       });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return;
+      }
+      if (!res.ok) {
+        alert('삭제에 실패했습니다.');
+        return;
+      }
     } catch (e) {
       console.error('Error deleting from Convex:', e);
+      alert('서버와 통신하지 못했습니다.');
+      return;
     }
     await fetchInquiries();
     renderInquiries();
@@ -735,51 +874,40 @@ const initAdmin = () => {
   clearAllInquiriesBtn.addEventListener('click', async () => {
     if (confirm('정말로 전체 1:1 문의 내역을 비우시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
       if (!IS_CONVEX_CONNECTED) {
-        localStorage.setItem('stayon_inquiries', '[]');
-        await fetchInquiries();
-        renderInquiries();
+        alert('Convex 서버 URL이 설정되지 않았습니다.');
         return;
       }
       try {
-        await fetch(`${CONVEX_SITE_URL}/clearAllInquiries`, {
-          method: 'DELETE'
+        const res = await fetch(`${CONVEX_SITE_URL}/clearAllInquiries`, {
+          method: 'DELETE',
+          headers: adminAuthHeaders(false)
         });
+        if (res.status === 401) {
+          await handleAdminAuthFailure();
+          return;
+        }
+        if (!res.ok) {
+          alert('전체 삭제에 실패했습니다.');
+          return;
+        }
       } catch (e) {
         console.error('Error clearing inquiries in Convex:', e);
+        alert('서버와 통신하지 못했습니다.');
+        return;
       }
       await fetchInquiries();
       renderInquiries();
     }
   });
 
-  // Change Password Form
-  pwdChangeForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const currPwd = document.getElementById('currPwd').value.trim();
-    const newPwd = document.getElementById('newPwd').value.trim();
-    const confirmPwd = document.getElementById('confirmPwd').value.trim();
-    const storedPwd = localStorage.getItem('stayon_admin_password');
-
-    if (currPwd !== storedPwd) {
-      alert('현재 비밀번호가 일치하지 않습니다.');
-      return;
-    }
-
-    if (newPwd !== confirmPwd) {
-      alert('새 비밀번호와 비밀번호 확인이 일치하지 않습니다.');
-      return;
-    }
-
-    if (newPwd.length < 4) {
-      alert('비밀번호는 최소 4자 이상이어야 합니다.');
-      return;
-    }
-
-    localStorage.setItem('stayon_admin_password', newPwd);
-    alert('비밀번호가 성공적으로 변경되었습니다.');
-    pwdChangeForm.reset();
-    switchTab('list');
-  });
+  // Change Password Form (managed server-side in Convex; local password storage disabled)
+  if (pwdChangeForm) {
+    pwdChangeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('관리자 계정은 Convex 서버에서 통합 관리됩니다. 로컬 비밀번호 저장 기능은 비활성화되었습니다.');
+      pwdChangeForm.reset();
+    });
+  }
 
   function escapeHtml(text) {
     if (!text) return '';

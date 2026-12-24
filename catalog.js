@@ -32,10 +32,37 @@ const catalogThumbToggleBtn = document.getElementById('catalogThumbToggleBtn');
 const catalogThumbsBar = document.getElementById('catalogThumbsBar');
 const catalogThumbsTrack = document.getElementById('catalogThumbsTrack');
 const catalogFullscreenBtn = document.getElementById('catalogFullscreenBtn');
+const catalogPopoutBtn = document.getElementById('catalogPopoutBtn');
 const catalogViewport = document.getElementById('catalogViewport');
 const catalogPageImage = document.getElementById('catalogPageImage');
 const catalogLoader = document.getElementById('catalogLoader');
 const catalogHintToast = document.getElementById('catalogHintToast');
+
+const isEmbed = (() => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('embed') === '1' || window.parent !== window;
+})();
+
+if (isEmbed && catalogPopoutBtn) {
+  catalogPopoutBtn.hidden = false;
+}
+
+const requestClose = () => {
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  if (isEmbed && window.parent !== window) {
+    window.parent.postMessage({ type: 'catalog-close' }, '*');
+    return;
+  }
+  window.close();
+  setTimeout(() => {
+    if (!window.closed) {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = './index.html';
+    }
+  }, 120);
+};
 
 let currentPage = 1;
 let zoom = 1;
@@ -148,6 +175,10 @@ const goToPage = (pageNum, { updateHash = true } = {}) => {
     } catch {}
   }
 
+  if (catalogPopoutBtn) {
+    catalogPopoutBtn.href = `./catalog.html#page=${target}`;
+  }
+
   const atStart = target <= 1;
   const atEnd = target >= CATALOG_TOTAL;
   if (catalogPrevBtn) catalogPrevBtn.disabled = atStart;
@@ -243,20 +274,9 @@ if (catalogFullscreenBtn && catalogShell) {
   });
 }
 
-// Close window (with fallback to main page)
+// Close window (or notify parent modal when embedded)
 if (closeCatalogBtn) {
-  closeCatalogBtn.addEventListener('click', () => {
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
-    window.close();
-    setTimeout(() => {
-      if (!window.closed) {
-        if (window.history.length > 1) window.history.back();
-        else window.location.href = './index.html';
-      }
-    }, 120);
-  });
+  closeCatalogBtn.addEventListener('click', requestClose);
 }
 
 // Keyboard shortcuts
@@ -285,6 +305,9 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === '0') {
     e.preventDefault();
     setZoom(1);
+  } else if (e.key === 'Escape' && isEmbed && !document.fullscreenElement) {
+    e.preventDefault();
+    requestClose();
   }
 });
 
@@ -411,6 +434,10 @@ buildThumbs();
 goToPage(getInitialPage());
 
 if (catalogHintToast) {
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  catalogHintToast.textContent = isTouch
+    ? '좌우 스와이프로 페이지 이동 · 두 번 탭하여 확대'
+    : '← / → 키로 페이지 이동 · 휠·더블클릭으로 확대';
   catalogHintToast.classList.add('visible');
   setTimeout(() => catalogHintToast.classList.remove('visible'), 3200);
 }

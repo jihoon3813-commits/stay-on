@@ -224,4 +224,18 @@
  .offer-info small{letter-spacing:.04em}
  .offer-info strong{font-size:.93rem}
 }
+.access-window .entry-art{aspect-ratio:auto;height:155px;margin-bottom:14px}
+.access-window .entry-art img{max-height:155px}
+.form-error{margin-top:12px;padding:10px 12px;border:1px solid #d4a19a;background:#fdf2f0;color:#8c2a24;font-size:.9rem;line-height:1.5}
+.form-error[hidden]{display:none}
+.auth-form{display:grid;gap:14px;margin-top:8px}
+.auth-form .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth-form .btn{margin-top:8px;width:100%}
+.record-status{display:inline-block;padding:2px 8px;border:1px solid var(--line);background:var(--wash);color:var(--accent);font-size:.78rem;font-weight:600}
+.notif-item{padding:16px 0;border-bottom:1px solid var(--line)}
+.notif-item.unread strong{color:var(--accent)}
+.notif-item strong{display:block;font-size:.98rem;margin-bottom:4px}
+.notif-item p{margin:0 0 6px;font-size:.92rem;color:var(--dim)}
+.notif-item small{font-size:.8rem;color:var(--dim)}
 .club-stage,.ticket-stage,.club-service,.id-block,.entry-art{background-color:#201610}
+@media(max-width:720px){.auth-form .auth-grid{grid-template-columns:1fr}}

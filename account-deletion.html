@@ -176,19 +176,7 @@
           }
         }
       } else {
-        try {
-          const localUsers = JSON.parse(localStorage.getItem('stayon_local_users') || '[]');
-          const target = localUsers.find((u) => (u.email || '').toLowerCase() === email.toLowerCase());
-          if (target && target.password === password) {
-            const filtered = localUsers.filter((u) => (u.email || '').toLowerCase() !== email.toLowerCase());
-            localStorage.setItem('stayon_local_users', JSON.stringify(filtered));
-            result = { success: true, message: '로컬 저장 계정이 정상적으로 삭제되었습니다.' };
-          } else {
-            result = { success: false, message: '백엔드 서버 연결 전입니다. 로컬에 등록된 이메일/비밀번호를 확인하거나 고객센터(02-2063-3855)로 문의해 주세요.' };
-          }
-        } catch (err) {
-          result = { success: false, message: '계정 삭제 처리 중 오류가 발생했습니다.' };
-        }
+        result = { success: false, message: '서버 연결 설정이 필요합니다. 고객센터(02-2063-3855)로 문의해 주세요.' };
       }
 
       if (result && result.success) {

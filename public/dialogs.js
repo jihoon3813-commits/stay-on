@@ -8,7 +8,10 @@ function openDialog(title,inner,tag='',type=''){
  dlg.scrollTop=0;
  $('.d-head button',dlg).focus({preventScroll:true});
 }
-dlg.addEventListener('close',()=>document.body.classList.remove('locked'));
+dlg.addEventListener('close',()=>{
+ document.body.classList.remove('locked');
+ if(dlg.classList.contains('catalog-embed')){dlg.innerHTML='';dlg.className='';}
+});
 dlg.addEventListener('click',event=>{
  if(event.target!==dlg)return;
  const r=dlg.getBoundingClientRect();
@@ -25,18 +28,23 @@ function detail(i){
 function legal(i){
  openDialog('약관 및 정책',tabs(policies.map(p=>p[0]),'legal',i)+policies[i].slice(1).map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join(''),'Policies','wide');
 }
-function catalog(i){
- catIndex=(i+13)%13;magnify=1;
- openDialog('호텔 & 리조트 카탈로그',`<div class="viewer-tools">${icbtn('catprev','prev','이전 쪽')}
- <select aria-label="카탈로그 페이지" id="catalog-index">${catalogNames.map((s,j)=>`<option value="${j}" ${catIndex===j?'selected':''}>${pad(j+1)} / 13　${s}</option>`).join('')}</select>${icbtn('catnext','next','다음 쪽')}
- <div>${icbtn('zoomout','minus','축소')}${icbtn('zoomin','plus','확대')}</div></div>
- <div class="viewer"><img src="catalog/cat${pad(catIndex+1)}.webp" alt="${catalogNames[catIndex]}"></div>
- <p class="note">제휴사 원본 자료입니다. 확대하면 좌우로 이동해 보실 수 있습니다.</p>`,'Partner Collection','catalog');
- $('#catalog-index').onchange=event=>catalog(Number(event.target.value));
+function catalog(i=0){
+ catIndex=((Number(i)||0)%13+13)%13;magnify=1;
+ const page=catIndex+1;
+ dlg.className='catalog catalog-embed';
+ dlg.innerHTML=`<iframe class="catalog-frame" src="./catalog.html?embed=1#page=${page}" title="스테이온 라운지 호텔&amp;리조트 E-카탈로그" allow="fullscreen"></iframe>`;
+ if(!dlg.open){dlg.showModal();document.body.classList.add('locked')}
+ dlg.scrollTop=0;
 }
 function zoom(amount){
- magnify=Math.min(4,Math.max(1,magnify+amount));const img=$('.viewer img');img.style.width=magnify*100+'%';img.style.maxHeight=magnify===1?'':'none';
+ magnify=Math.min(4,Math.max(1,magnify+amount));const img=$('.viewer img');if(img){img.style.width=magnify*100+'%';img.style.maxHeight=magnify===1?'':'none';}
 }
+addEventListener('message',event=>{
+ if(event.data&&event.data.type==='catalog-close'&&dlg.open&&dlg.classList.contains('catalog-embed')){
+   if(event.origin&&location.origin&&event.origin!==location.origin&&location.origin!=='null')return;
+   dlg.close();
+ }
+});
 function menu(){
  openDialog(brand,`<nav class="menu-list">${nav}${act('service:0','4대 서비스 상세 안내','plain')}${act('catalog','호텔 & 리조트 카탈로그','plain')}${ext(contact.mall,'회원 전용 쇼핑몰','plain')}${act('inquiry','1:1 문의하기','plain')}</nav>
  <div class="actions">${act('auth',profile?'MY 멤버십':'로그인 / 회원가입','btn dark')}${act('consult','혜택 상담하기')}</div>
@@ -54,18 +62,51 @@ function setUser(value){return club.session(value)}
 function myPage(i=0){return club.show(i)}
 function notifications(){return club.inbox()}
 function share(){return club.share()}
-document.addEventListener('submit',e=>{
+function setFormError(formEl, message) {
+ const errEl = $('.form-error', formEl);
+ if (!errEl) return;
+ errEl.textContent = message || '';
+ errEl.hidden = !message;
+}
+document.addEventListener('submit', async e=>{
  if(!e.target.matches('.consult-form'))return;
  e.preventDefault();
  const f=e.target;
  const get=name=>f.elements.namedItem(name);
- if(!/^0[0-9]{8,10}$|^1[0-9]{7}$/.test(get('phone').value.replace(/[\s-]/g,''))){
+ setFormError(f, '');
+ const nameVal=get('name').value.trim();
+ const phoneVal=get('phone').value.trim();
+ if(!nameVal){get('name').setCustomValidity('성함을 입력해 주세요.');get('name').reportValidity();return}
+ if(!/^0[0-9]{8,10}$|^1[0-9]{7}$/.test(phoneVal.replace(/[\s-]/g,''))){
    get('phone').setCustomValidity('연락처를 확인해 주세요.');get('phone').reportValidity();return;
  }
  if(get('msg')&&!get('msg').value.trim()){get('msg').setCustomValidity('문의 내용을 입력해 주세요.');get('msg').reportValidity();return}
  const kind=f.dataset.kind;
- const topic=plans[f.dataset.plan]?.[0]||topics[get('topic')?.value]||'1:1 문의';
+ const isInquiry=kind==='문의';
+ const planIdx=Number(f.dataset.plan);
+ const planLabel=planIdx>=0&&plans[planIdx]?plans[planIdx][0]:undefined;
+ const topic=plans[planIdx]?.[0]||topics[get('topic')?.value]||'1:1 문의';
  const time=times[get('time')?.value]||'문의 작성';
+ const submitBtn=$('button[type="submit"]',f);
+ const origText=submitBtn?submitBtn.textContent:'';
+ const nowIso=new Date().toISOString();
+
+ if(convexApi.isConnected){
+   if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='접수 중...';}
+   const res=isInquiry
+     ? await convexApi.submitInquiry({userName:nameVal,userPhone:phoneVal,message:get('msg').value.trim(),date:nowIso})
+     : await convexApi.submitConsultation({userName:nameVal,userPhone:phoneVal,interestBenefit:topic,planName:planLabel,consultTime:time,date:nowIso});
+   if(submitBtn){submitBtn.disabled=false;submitBtn.textContent=origText;}
+   if(!res.ok||!res.data||!res.data.success){
+     setFormError(f,(res.data&&res.data.message)||'접수 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+     return;
+   }
+   historyList.unshift({id:res.data.id||'',kind,topic,time,date:nowIso,status:'대기중'});
+   if(profile)notice=true;
+   f.reset();
+   return club.submitted(kind,topic,time,res.data.id||'');
+ }
+
  historyList.unshift({kind,topic,time});notice=true;f.reset();
  return club.submitted(kind,topic,time);
 });
