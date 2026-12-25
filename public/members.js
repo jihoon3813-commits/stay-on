@@ -301,6 +301,7 @@ const club = (() => {
             </div>
             <label>이메일<input name="email" type="email" required maxlength="160" placeholder="example@email.com" autocomplete="off"></label>
             <label>비밀번호<input name="password" type="password" required minlength="8" maxlength="128" placeholder="8자 이상 입력" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true"></label>
+            <label>비밀번호 확인<input name="passwordConfirm" type="password" required minlength="8" maxlength="128" placeholder="비밀번호를 다시 입력" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true"></label>
             <p class="form-error" role="alert" hidden></p>
             <button type="submit" class="btn dark">회원가입</button>
           </form>
@@ -462,6 +463,15 @@ const club = (() => {
     const orig = btn ? btn.textContent : '';
     const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.hidden = !m; } };
     showErr('');
+    if (mode === 'register') {
+      const pw = f.elements.namedItem('password').value;
+      const pwConfirmEl = f.elements.namedItem('passwordConfirm');
+      if (pw !== (pwConfirmEl ? pwConfirmEl.value : '')) {
+        showErr('비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+        if (pwConfirmEl) pwConfirmEl.focus();
+        return;
+      }
+    }
     if (btn) { btn.disabled = true; btn.textContent = '처리 중...'; }
 
     const res = mode === 'register'
