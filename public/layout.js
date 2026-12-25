@@ -86,7 +86,7 @@ function footer(){
  <p>고객센터 <a href="tel:${contact.tel}">${contact.tel}</a>　평일 09:00 ~ 18:00</p>
  <p>본 서비스는 프리미엄 멤버십 구독 서비스이며, 선불식 할부거래 상품이 아닙니다.</p></div>
  <div>${ext(contact.mall,'회원 전용 쇼핑몰','textlink')}${act('catalog','제휴사 카탈로그','textlink')}</div></div>
- <div class="copyright"><span>© STAY ON LOUNGE</span><div style="display:flex;gap:18px;align-items:center">${other}<a class="alternative" href="admin.html">Admin</a></div></div>
+ <div class="copyright"><span>© STAY ON LOUNGE</span><div style="display:flex;gap:18px;align-items:center">${other}<a class="alternative" href="admin.html" target="_blank" rel="noopener noreferrer">Admin</a></div></div>
  </div></footer>`
 }
 function quickbar(){
@@ -94,5 +94,26 @@ function quickbar(){
  <a href="sms:${contact.sms}">${icon('sms')}<span>실시간 문자 문의<small>${contact.sms}</small></span></a>${act('consult',icon('chat')+'상담 문의','plain')}</aside>
  <nav class="dock" aria-label="모바일 하단 메뉴">${to('home',icon('home')+'홈','plain')}${to('benefits',icon('grid')+'서비스','plain')}${act('consult',icon('chat')+'상담','plain')}${act('alert',icon('bell')+'알림','plain')}${act('auth',icon('person')+'MY','plain')}</nav>`
 }
-$('#page').innerHTML=header()+`<main>${hero()}${benefitSection()}${why()}${situations()}${planSection()}${compare()}${apply()}${support()}</main>`+footer()+quickbar();
+function memberLockBanner(){
+ return `<section id="memberLockBanner" class="member-lock-banner" aria-label="회원 전용 안내">
+ <div class="member-lock-container">
+ <div class="lock-card">
+ <div class="lock-icon-wrap" aria-hidden="true">
+ <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+ <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+ </svg>
+ </div>
+ <span class="lock-badge" lang="en">STAY ON LOUNGE · MEMBERS ONLY</span>
+ <h2 class="lock-heading">스테이온 라운지 프리미엄 회원 전용 서비스입니다</h2>
+ <p class="lock-subtext">상세 멤버십 소개, 라이프서비스, 플랜 비교 및 맞춤 상담 서비스는 <strong>로그인 후</strong> 자유롭게 열람 및 이용하실 수 있습니다.</p>
+ <div class="lock-btn-wrap">
+ ${act('unlock','로그인하여 전체 메뉴 보기','btn lock-btn-gold')}
+ ${act('unlockJoin','신규 회원가입','btn lock-btn-outline')}
+ </div>
+ </div>
+ </div>
+ </section>`
+}
+$('#page').innerHTML=header()+`<main>${hero()}${benefitSection()}${memberLockBanner()}<div id="protectedContentWrapper" class="protected-content-wrapper">${why()}${situations()}${planSection()}${compare()}${apply()}${support()}</div></main>`+footer()+quickbar();
 

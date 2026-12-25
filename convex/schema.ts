@@ -14,7 +14,9 @@ export default defineSchema({
     planIndex: v.optional(v.number()), // 0: Basic Life, 1: Family Life, 2: Premium Life
     role: v.optional(v.string()), // 'user' | 'admin'
     createdAt: v.string(),
-  }).index("by_email", ["email"]),
+  })
+    .index("by_email", ["email"])
+    .index("by_role", ["role"]),
 
   sessions: defineTable({
     userId: v.id("users"),

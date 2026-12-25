@@ -71,7 +71,31 @@ const initAdmin = () => {
 
   let activeConsultations = [];
   let activeInquiries = [];
+  let currentAdminUser = null;
   let lastServerError = '';
+
+  async function fetchCurrentAdminUser() {
+    if (!IS_CONVEX_CONNECTED || !getAdminToken()) return null;
+    try {
+      const res = await fetch(`${CONVEX_SITE_URL}/getMe`, {
+        method: 'POST',
+        headers: adminAuthHeaders(true),
+        body: '{}'
+      });
+      if (res.status === 401) {
+        await handleAdminAuthFailure();
+        return null;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.user) {
+        currentAdminUser = data.user;
+        return currentAdminUser;
+      }
+    } catch (err) {
+      console.warn('[admin] fetchCurrentAdminUser failed:', err);
+    }
+    return null;
+  }
 
   function showServerError(message) {
     lastServerError = message || '';
@@ -82,6 +106,7 @@ const initAdmin = () => {
   async function handleAdminAuthFailure() {
     setAdminToken('');
     sessionStorage.removeItem('stayon_admin_logged_in');
+    currentAdminUser = null;
     activeConsultations = [];
     activeInquiries = [];
     hideDashboard();
@@ -215,7 +240,7 @@ const initAdmin = () => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success || !data.sessionToken) {
-        showLoginErr(data.message || '이메일 또는 비밀번호가 올바르지 않습니다.');
+        showLoginErr(data.message || '아이디 또는 비밀번호가 올바르지 않습니다.');
         return;
       }
       if (!data.user || data.user.role !== 'admin') {
@@ -227,6 +252,7 @@ const initAdmin = () => {
         showLoginErr('관리자 권한(role: admin)이 없는 계정입니다.');
         return;
       }
+      currentAdminUser = data.user;
       setAdminToken(data.sessionToken);
       sessionStorage.setItem('stayon_admin_logged_in', 'true');
       showDashboard();
@@ -250,6 +276,7 @@ const initAdmin = () => {
     }
     setAdminToken('');
     sessionStorage.removeItem('stayon_admin_logged_in');
+    currentAdminUser = null;
     activeConsultations = [];
     activeInquiries = [];
     hideDashboard();
@@ -470,8 +497,17 @@ const initAdmin = () => {
     } else {
       menuBtnPassword.classList.add('active');
       panelPassword.classList.add('active');
-      breadcrumbCurrent.textContent = '관리자 비밀번호 설정';
+      breadcrumbCurrent.textContent = '관리자 계정 설정';
       pwdChangeForm.reset();
+      const pwdChangeMsg = document.getElementById('pwdChangeMsg');
+      if (pwdChangeMsg) pwdChangeMsg.style.display = 'none';
+      const adminUsernameInput = document.getElementById('adminUsername');
+      if (!currentAdminUser) {
+        await fetchCurrentAdminUser();
+      }
+      if (adminUsernameInput && currentAdminUser) {
+        adminUsernameInput.value = currentAdminUser.email || '';
+      }
     }
   }
 
@@ -1223,12 +1259,100 @@ const initAdmin = () => {
     updatePopupPreview();
   }
 
-  // Change Password Form (managed server-side in Convex; local password storage disabled)
+  // Change Admin ID / Password Form (persisted server-side in Convex)
   if (pwdChangeForm) {
-    pwdChangeForm.addEventListener('submit', (e) => {
+    pwdChangeForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      alert('관리자 계정은 Convex 서버에서 통합 관리됩니다. 로컬 비밀번호 저장 기능은 비활성화되었습니다.');
-      pwdChangeForm.reset();
+      const adminUsernameInput = document.getElementById('adminUsername');
+      const currPwdInput = document.getElementById('currPwd');
+      const newPwdInput = document.getElementById('newPwd');
+      const confirmPwdInput = document.getElementById('confirmPwd');
+      const msgEl = document.getElementById('pwdChangeMsg');
+      const submitBtn = document.getElementById('pwdChangeSubmitBtn');
+
+      const showMsg = (msg, ok = false) => {
+        if (!msgEl) {
+          alert(msg);
+          return;
+        }
+        msgEl.textContent = msg;
+        msgEl.style.display = 'block';
+        msgEl.style.background = ok ? 'rgba(16,185,129,0.12)' : 'rgba(220,38,38,0.10)';
+        msgEl.style.border = ok ? '1px solid rgba(16,185,129,0.4)' : '1px solid rgba(220,38,38,0.35)';
+        msgEl.style.color = ok ? '#065f46' : '#991b1b';
+      };
+
+      const newUsername = adminUsernameInput ? adminUsernameInput.value.trim().toLowerCase() : '';
+      const currentPassword = currPwdInput ? currPwdInput.value : '';
+      const newPassword = newPwdInput ? newPwdInput.value : '';
+      const confirmPassword = confirmPwdInput ? confirmPwdInput.value : '';
+
+      if (!newUsername || newUsername.length < 3 || /\s/.test(newUsername)) {
+        showMsg('관리자 아이디는 공백 없이 3자 이상으로 입력해 주세요.');
+        if (adminUsernameInput) adminUsernameInput.focus();
+        return;
+      }
+      if (!currentPassword) {
+        showMsg('현재 비밀번호를 입력해 주세요.');
+        if (currPwdInput) currPwdInput.focus();
+        return;
+      }
+      if (newPassword || confirmPassword) {
+        if (newPassword.length < 4) {
+          showMsg('새 비밀번호는 4자 이상으로 입력해 주세요.');
+          if (newPwdInput) newPwdInput.focus();
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showMsg('새 비밀번호와 새 비밀번호 확인이 일치하지 않습니다.');
+          if (confirmPwdInput) confirmPwdInput.focus();
+          return;
+        }
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '업데이트 중...';
+      }
+      try {
+        const res = await fetch(`${CONVEX_SITE_URL}/updateAdminAccount`, {
+          method: 'PATCH',
+          headers: adminAuthHeaders(true),
+          body: JSON.stringify({
+            currentPassword,
+            newUsername,
+            newPassword: newPassword || undefined
+          })
+        });
+        if (res.status === 401) {
+          const errData = await res.json().catch(() => ({}));
+          if (errData.unauthorized) {
+            await handleAdminAuthFailure();
+            return;
+          }
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showMsg(data.message || '관리자 계정 정보 변경에 실패했습니다.');
+          return;
+        }
+        if (data.user) {
+          currentAdminUser = data.user;
+        }
+        pwdChangeForm.reset();
+        if (adminUsernameInput && currentAdminUser) {
+          adminUsernameInput.value = currentAdminUser.email || newUsername;
+        }
+        showMsg(data.message || '관리자 계정 정보가 변경되었습니다.', true);
+      } catch (err) {
+        console.error('Admin account update error:', err);
+        showMsg('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '계정 정보 업데이트';
+        }
+      }
     });
   }
 

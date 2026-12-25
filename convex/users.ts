@@ -342,3 +342,152 @@ export const deleteAccount = internalMutation({
     };
   },
 });
+
+export const ensureDefaultAdmin = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const existingAdmins = await ctx.db
+      .query("users")
+      .withIndex("by_role", (q) => q.eq("role", "admin"))
+      .take(1);
+
+    if (existingAdmins.length > 0) {
+      return {
+        created: false,
+        id: existingAdmins[0]._id,
+        username: existingAdmins[0].email,
+      };
+    }
+
+    const existingWithAdminId = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", "admin"))
+      .unique();
+
+    if (existingWithAdminId) {
+      return {
+        created: false,
+        conflict: true,
+        id: existingWithAdminId._id,
+        username: existingWithAdminId.email,
+      };
+    }
+
+    const passwordHash = await hashPassword("admin1234");
+    const id = await ctx.db.insert("users", {
+      email: "admin",
+      password: passwordHash,
+      name: "시스템 관리자",
+      phone: "000-0000-0000",
+      memberNumber: "ADMIN",
+      planIndex: 0,
+      role: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
+    return { created: true, id, username: "admin" };
+  },
+});
+
+export const updateAdminAccount = internalMutation({
+  args: {
+    sessionToken: v.string(),
+    currentPassword: v.string(),
+    newUsername: v.optional(v.string()),
+    newPassword: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await getUserBySessionToken(ctx, args.sessionToken);
+    if (!user || user.role !== "admin") {
+      return {
+        success: false,
+        unauthorized: true,
+        message: "관리자 인증이 필요합니다.",
+      };
+    }
+
+    if (!args.currentPassword) {
+      return {
+        success: false,
+        message: "현재 비밀번호를 입력해 주세요.",
+      };
+    }
+
+    const check = await verifyPassword(args.currentPassword, user.password);
+    if (!check.ok) {
+      return {
+        success: false,
+        message: "현재 비밀번호가 올바르지 않습니다.",
+      };
+    }
+
+    const nextUsername =
+      args.newUsername !== undefined
+        ? sanitizeText(args.newUsername, 60).toLowerCase()
+        : user.email;
+    const isUsernameChanging = nextUsername !== user.email;
+    const isPasswordChanging =
+      args.newPassword !== undefined && args.newPassword.length > 0;
+
+    if (!isUsernameChanging && !isPasswordChanging) {
+      return {
+        success: false,
+        message: "변경할 아이디 또는 새 비밀번호를 입력해 주세요.",
+      };
+    }
+
+    const patch: { email?: string; password?: string } = {};
+
+    if (isUsernameChanging) {
+      if (nextUsername.length < 3 || /\s/.test(nextUsername)) {
+        return {
+          success: false,
+          message: "관리자 아이디는 공백 없이 3자 이상으로 입력해 주세요.",
+        };
+      }
+      const existing = await ctx.db
+        .query("users")
+        .withIndex("by_email", (q) => q.eq("email", nextUsername))
+        .unique();
+      if (existing && existing._id !== user._id) {
+        return {
+          success: false,
+          message: "이미 사용 중인 아이디입니다.",
+        };
+      }
+      patch.email = nextUsername;
+    }
+
+    if (isPasswordChanging) {
+      const nextPassword = args.newPassword!;
+      if (nextPassword.length < 4 || nextPassword.length > 128) {
+        return {
+          success: false,
+          message: "새 비밀번호는 4자 이상 128자 이하로 입력해 주세요.",
+        };
+      }
+      patch.password = await hashPassword(nextPassword);
+    }
+
+    await ctx.db.patch(user._id, patch);
+
+    // Keep the current session valid, revoke other old admin sessions.
+    const currentHash = await sha256Hex(args.sessionToken);
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .take(100);
+    for (const s of sessions) {
+      if (s.tokenHash !== currentHash) {
+        await ctx.db.delete(s._id);
+      }
+    }
+
+    const updated = await ctx.db.get(user._id);
+    return {
+      success: true,
+      message: "관리자 계정 정보가 변경되었습니다.",
+      user: updated ? publicUser(updated) : publicUser({ ...user, ...patch }),
+    };
+  },
+});

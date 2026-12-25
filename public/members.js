@@ -344,6 +344,8 @@ const club = (() => {
   }
   function identity(on){
     profile=on;
+    document.body.classList.toggle('is-member',Boolean(on));
+    document.body.classList.toggle('is-guest',!on);
     const displayName = activeProfile().name;
     $('.login-label').textContent=on?'MY 멤버십':'로그인';
     $('.member-login').textContent=on?'마이페이지':'멤버십 로그인';
@@ -416,6 +418,20 @@ const club = (() => {
   document.addEventListener('click',e=>{
     const link=e.target.closest('a[href="#my"],a[href="#card"]');
     if(link&&dlg.open)dlg.close();
+    if(!profile){
+      const lockedLink=e.target.closest('a[href="#why"],a[href="#scenarios"],a[href="#plans"],a[href="#compare"],a[href="#apply"],a[href="#trust"]');
+      if(lockedLink){
+        e.preventDefault();
+        if(dlg.open)dlg.close();
+        access(false,lockedLink.getAttribute('href').slice(1));
+        return;
+      }
+      if(e.target.closest('#protectedContentWrapper')){
+        e.preventDefault();
+        e.stopPropagation();
+        access(false,'why');
+      }
+    }
   });
   const checkLast=()=>{
     notice=false;badge();
@@ -507,12 +523,16 @@ const club = (() => {
     },
     join:()=>access(true,dlg.open&&dlg.classList.contains('access-window')?afterLogin:'my'),
     auth:()=>access(false,dlg.open&&dlg.classList.contains('access-window')?afterLogin:'my'),
+    unlock:()=>access(false,'why'),
+    unlockJoin:()=>access(true,'why'),
     menu:()=>{
       menu();
       $('.menu-list',dlg).insertAdjacentHTML('afterbegin',act('launchCard',icon('card')+'모바일 회원증','plain menu-card'));
     }});
   $('.dock [data-action="auth"]').innerHTML=icon('card')+'회원증';
   $('.dock [data-action="auth"]').dataset.action='launchCard';
+  // Ensure guest state is reflected immediately on startup.
+  identity(false);
   // Restore existing verified Convex session on load if present.
   if(convexApi.isConnected && convexApi.getToken()){
     convexApi.getMe().then(async res=>{

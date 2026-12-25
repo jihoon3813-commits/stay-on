@@ -371,6 +371,54 @@ http.route({
   }),
 });
 
+http.route({
+  path: "/updateAdminAccount",
+  method: "PATCH",
+  handler: httpAction(async (ctx, request) => {
+    try {
+      const data = await request.json().catch(() => null);
+      if (!data || typeof data !== "object") {
+        return jsonResponse(
+          { success: false, message: "잘못된 요청 형식입니다." },
+          400,
+        );
+      }
+      const body = data as Record<string, unknown>;
+      const sessionToken = extractBearerToken(request, body.sessionToken);
+      if (!sessionToken) {
+        return jsonResponse(
+          { success: false, message: "관리자 인증이 필요합니다." },
+          401,
+        );
+      }
+      const currentPassword =
+        typeof body.currentPassword === "string" ? body.currentPassword : "";
+      const newUsername =
+        typeof body.newUsername === "string" ? body.newUsername : undefined;
+      const newPassword =
+        typeof body.newPassword === "string" ? body.newPassword : undefined;
+
+      const result = await ctx.runMutation(internal.users.updateAdminAccount, {
+        sessionToken,
+        currentPassword,
+        newUsername,
+        newPassword,
+      });
+      const status = result.success
+        ? 200
+        : "unauthorized" in result && result.unauthorized
+          ? 401
+          : 400;
+      return jsonResponse(result, status);
+    } catch {
+      return jsonResponse(
+        { success: false, message: "관리자 계정 수정 중 오류가 발생했습니다." },
+        500,
+      );
+    }
+  }),
+});
+
 // 4. Saved Benefits (session-authenticated)
 http.route({
   path: "/getSavedBenefits",
@@ -714,6 +762,7 @@ const optionPaths = [
   "/logout",
   "/getMe",
   "/getMe/",
+  "/updateAdminAccount",
   "/getSavedBenefits",
   "/toggleSavedBenefit",
   "/deleteAccount",

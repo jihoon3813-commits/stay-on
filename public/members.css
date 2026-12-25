@@ -269,3 +269,33 @@
 .sl-popup-dismiss,.sl-popup-close{color:inherit;font-size:.86rem;padding:4px 2px;white-space:nowrap}
 .sl-popup-dismiss:hover,.sl-popup-close:hover{color:#e4c493}
 .sl-popup-close{font-weight:600}
+
+/* Guest Section Lock Gate (matches hdone.net flow in Stay On Lounge palette) */
+.member-lock-banner{background:linear-gradient(180deg,#16110e 0%,#211711 52%,#16110e 100%);padding:68px 20px;border-top:1px solid rgba(228,196,147,.26);border-bottom:1px solid rgba(228,196,147,.26);position:relative;z-index:20}
+.member-lock-container{max-width:680px;margin:0 auto}
+.lock-card{background:rgba(24,17,13,.88);backdrop-filter:blur(12px);border:1px solid rgba(228,196,147,.38);padding:48px 36px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.42),inset 0 0 0 6px rgba(24,17,13,.55),inset 0 0 0 7px rgba(228,196,147,.16)}
+.lock-icon-wrap{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:rgba(228,196,147,.12);border:1px solid rgba(228,196,147,.35);display:flex;align-items:center;justify-content:center;color:#e4c493}
+.lock-badge{display:inline-block;font-size:11px;letter-spacing:.18em;font-weight:650;color:#e4c493;margin-bottom:12px;text-transform:uppercase}
+.lock-heading{font:480 clamp(1.32rem,2.2vw,1.62rem)/1.38 var(--serif);letter-spacing:-.03em;color:#fffaf0;margin:0 0 14px;word-break:keep-all}
+.lock-subtext{font-size:15px;color:#d6c8b6;line-height:1.72;margin:0 0 30px;word-break:keep-all}
+.lock-subtext strong{color:#f0d29f;font-weight:600}
+.lock-btn-wrap{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.lock-btn-gold{min-height:48px;padding:12px 30px;background:#e4c493;color:#20160f;font-weight:620;border:1px solid #e4c493;transition:background .25s ease,color .25s ease}
+.lock-btn-gold:hover{background:#fff0d5;color:#1b120b}
+.lock-btn-outline{min-height:48px;padding:12px 26px;background:transparent;color:#faf5ec;border:1px solid rgba(255,248,236,.42);font-weight:500;transition:border-color .25s ease,color .25s ease,background .25s ease}
+.lock-btn-outline:hover{border-color:#e4c493;color:#e4c493;background:rgba(228,196,147,.08)}
+body.is-guest .member-lock-banner{display:block}
+body.is-guest #benefit-story .actions{display:none!important}
+body.is-guest .protected-content-wrapper{position:relative;max-height:480px;overflow:hidden;user-select:none}
+body.is-guest .protected-content-wrapper>*{filter:blur(8px);opacity:.3;pointer-events:none}
+body.is-guest .protected-content-wrapper::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(22,17,14,.14) 0%,rgba(22,17,14,.94) 100%);pointer-events:auto;cursor:pointer}
+body.is-member .member-lock-banner{display:none!important}
+body.is-member .protected-content-wrapper{max-height:none;overflow:visible}
+body.is-member .protected-content-wrapper>*{filter:none!important;opacity:1!important;pointer-events:auto!important}
+@media(max-width:720px){
+ .member-lock-banner{padding:48px 16px}
+ .lock-card{padding:36px 22px}
+ .lock-btn-wrap{flex-direction:column}
+ .lock-btn-wrap .btn{width:100%}
+ body.is-guest .protected-content-wrapper{max-height:380px}
+}
